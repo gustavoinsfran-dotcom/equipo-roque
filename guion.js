@@ -103,7 +103,7 @@ const mapa=()=>{escudar();
  m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');let bien=0,malas=0;
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})
   .on('tileload',()=>{bien++;$('#mfa').hidden=true}).on('tileerror',()=>{malas++;if(!bien&&malas>3)$('#mfa').hidden=false}).addTo(m);
- m.on('focus',()=>m.scrollWheelZoom.enable()).on('blur',()=>m.scrollWheelZoom.disable());
+ m.on('focus',()=>m.scrollWheelZoom.enable()).on('blur',()=>m.scrollWheelZoom.disable());window.MAPA=m;
  const VI=[-33.0245,-71.5519],SA=[-33.4372,-70.6506],curva=[];for(let i=0;i<=24;i++){const t=i/24,c=[-33.13,-71.05];curva.push([0,1].map(k=>(1-t)**2*SA[k]+2*t*(1-t)*c[k]+t*t*VI[k]))}
  L.polyline(curva,{color:'#d9541a',weight:4,dashArray:'2 10',lineCap:'round',interactive:false}).addTo(m);
  const vista=v=>v==='todo'?m.fitBounds([[-33.62,-71.78],[-32.48,-70.58]]):v==='stgo'?m.setView(SA,12):m.setView([-33.005,-71.555],m.getSize().x<600?11:12);
@@ -244,3 +244,13 @@ setInterval(pintaRuta,60000);
  $$('#el19 .opc>[data-plan]').forEach(x=>x.hidden=x!==pl);modoThomi();pintaRuta()})();
 
 pintaRuta();
+
+/* mapa a pantalla completa */
+(()=>{const ma=$('#mapa .ma');if(!ma)return;const b=el('button','mfull');b.type='button';
+ const ABRIR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Pantalla completa</span>',CERRAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Cerrar</span>';
+ b.innerHTML=ABRIR;ma.append(b);
+ const ajusta=()=>setTimeout(()=>window.MAPA&&window.MAPA.invalidateSize(),60);
+ const pon=on=>{ma.classList.toggle('full',on);document.documentElement.classList.toggle('mapa-full',on);b.innerHTML=on?CERRAR:ABRIR;b.setAttribute('aria-label',on?'Cerrar pantalla completa':'Ver el mapa en pantalla completa');
+  if(window.MAPA){on?window.MAPA.scrollWheelZoom.enable():window.MAPA.scrollWheelZoom.disable()}ajusta();if(!on)ma.scrollIntoView({block:'center'})};
+ b.onclick=()=>pon(!ma.classList.contains('full'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ma.classList.contains('full'))pon(false)});
+ addEventListener('resize',()=>{if(ma.classList.contains('full'))ajusta()})})();

@@ -183,7 +183,7 @@ let escudado=false;
 function escudar(){if(escudado)return;escudado=true;{const d=PU.findIndex(p=>p.id==='depto');if(d>=0)PU.splice(d,1);$('.ops button[data-pu=depto]')?.remove()}
  PU.forEach(p=>{if(p.c==='base')return;const est=(p.i.match(/class="sem ([a-z]+)/)||[])[1];p.i=escudo(p.c,p.c==='pla'?OLA:interior(p.i),est)});
  if(!PU.find(p=>p.id==='sombras'))PU.push({id:'sombras',c:'carpa',n:6,t:'Sombras del Valle (aprox.)',p:[-32.80,-71.47],i:escudo('carpa','<path d="M12 5L2.500 20h19zM12 5l-1-2M12 5l1-2M12 12l-4 8M12 12l4 8"/>')},{id:'panal',c:'carpa',n:7,t:'El Panal, glamping',p:[-32.655,-71.425],i:escudo('carpa','<path d="M12 5L2.500 20h19zM12 5l-1-2M12 5l1-2M12 12l-4 8M12 12l4 8"/>')});
- PU.forEach(p=>{if(!$('#f-'+p.id)){const t=el('template');t.id='f-'+p.id;t.innerHTML=`<div class="fi2"><h3>${p.t}</h3><p>Idea de camping, a elegir por Thomi. <a href="#op-${p.id}" data-op-ir="carpa">Ver la ficha</a></p></div>`;document.body.append(t)}})}
+ PU.forEach(p=>{if(!$('#f-'+p.id)){const t=el('template');t.id='f-'+p.id;const LK={sombras:['https://www.instagram.com/camping.sombras.del.valle/','Ver el camping'],panal:['https://es.airbnb.com/rooms/19922515','Ver en Airbnb']}[p.id];t.innerHTML=`<div class="fi2"><h3>${p.t}</h3><p>Idea de camping, a elegir por Thomi.</p><div class="bo2">${LK?`<a class="bt" href="${LK[0]}" target="_blank" rel="noopener">${LK[1]}</a>`:''}<a class="bt cl" href="#op-${p.id}" data-op-ir="carpa">Ver la ficha</a></div></div>`;document.body.append(t)}})}
 // leyenda del mapa con los escudos
 $$('.ley li').forEach(li=>{const s=li.querySelector('svg.sem');if(!s)return;const est=['apta','ver','no'].find(k=>s.classList.contains(k));s.outerHTML=escudo('pla',OLA,est).replace('class="escm"','class="escm ley-e"')});
 

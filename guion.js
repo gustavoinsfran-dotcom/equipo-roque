@@ -136,7 +136,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),d
 const AVION=$('.ruta2')?.innerHTML||'',VT=['if','id','is','il','vf','vd','vs','vl','ae'];
 const boleto=(dia,a,b,ha,hb)=>{const d=el('div','bol bol-t');d.innerHTML=`<div class="bt1"><p><small></small><span class="ok">Cargado por Thomi</span></p><div class="tr"><p><b></b><span></span></p><div class="ruta2">${AVION}</div><p><b></b><span></span></p></div></div><div class="bt2"><small>Vuela</small><b>Thomi</b><small>Horas locales</small></div>`;
  $('small',d).textContent=dia;const p=$$('.tr>p',d);$('b',p[0]).textContent=ha||'--:--';$('span',p[0]).textContent=a||'';$('b',p[1]).textContent=hb||'--:--';$('span',p[1]).textContent=b||'';return d};
-const pintaVT=v=>{$$('.bol-t').forEach(x=>x.remove());if(!v)return;const vu=$('.vu');
+const pintaVT=v=>{$$('.bol-t:not(.bol-th)').forEach(x=>x.remove());if(!v)return;const vu=$('.vu');
  if(v.is||v.il)vu.append(boleto(v.if,v.id,'Santiago',v.is,v.il));if(v.vs||v.vl)vu.append(boleto(v.vf,'Santiago',v.vd,v.vs,v.vl));
  VT.forEach(k=>{const i=$(`#fvt [name=${k}]`);if(i&&v[k])i.value=v[k]});
  if(v.il){const p=+v.il.slice(0,2)<14?'thomi':'santiago';{const bb=$(`#el19 [data-ir=${p}]`);if(bb&&bb.getAttribute('aria-expanded')!=='true')bb.click()}}

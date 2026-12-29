@@ -1,0 +1,122 @@
+'use strict';
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const lee=id=>JSON.parse($('#'+id).textContent),RES=lee('d-res'),PU=lee('d-pu'),IC=lee('d-ic');
+const suave=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const plata=n=>'$'+Math.round(n).toLocaleString('es-AR',{useGrouping:'always'});
+// lo último que se vio en este celular, por si después no hay señal
+const caja={lee:k=>{try{return JSON.parse(localStorage.getItem('roque-'+k))}catch{return null}},pone:(k,v)=>{try{localStorage.setItem('roque-'+k,JSON.stringify(v))}catch{}}};
+const trae=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const sello=t=>{const [d,h]=t.split('T'),[,m,x]=d.split('-');return `${+x}/${+m} a las ${h.slice(0,5)}`};
+// hora de Chile continental y fecha de hoy allá
+const chile=(d=new Date())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Santiago',dateStyle:'short',timeStyle:'short'}).format(d).replace(' ','T');
+const suma=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const SEM=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],dia=d=>SEM[new Date(d+'T12:00:00Z').getUTCDay()]+' '+(+d.slice(8));
+
+/* clima */
+const LUG={vina:[-33.0113,-71.5575],santiago:[-33.4372,-70.6506]};
+const cielo=c=>c===0?['Despejado','sol']:c===1?['Casi despejado','sol']:c===2?['Algo nublado','parcial']:c===3?['Nublado','nube']:c<50?['Niebla','niebla']:c<58?['Llovizna','lluvia']:c<95?['Lluvia','lluvia']:['Tormenta','lluvia'];
+const deOpenMeteo=async()=>{
+ const j=await trae(`https://api.open-meteo.com/v1/forecast?latitude=${LUG.vina[0]},${LUG.santiago[0]}&longitude=${LUG.vina[1]},${LUG.santiago[1]}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunset&timezone=America%2FSantiago&forecast_days=16&cell_selection=nearest`);
+ const f=o=>({ahora:[o.current.temperature_2m,o.current.weather_code,o.current.wind_speed_10m],ocaso:o.daily.sunset[0].slice(11,16),dias:Object.fromEntries(o.daily.time.map((t,i)=>[t,[o.daily.weather_code[i],o.daily.temperature_2m_max[i],o.daily.temperature_2m_min[i]]]).filter(x=>x[1][1]!=null))});
+ return{t:chile(),por:'Open-Meteo',vina:f(j[0]),santiago:f(j[1])}};
+const simbolo=s=>{s=(s||'').split('_')[0];return s==='clearsky'?0:s==='fair'?1:s==='partlycloudy'?2:s==='cloudy'?3:s==='fog'?45:/thunder/.test(s)?95:s?61:3};
+const deMet=async()=>{
+ const uno=async([a,b])=>{const s=(await trae(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${a}&lon=${b}`)).properties.timeseries,d={};
+  s.forEach(x=>{const l=chile(new Date(x.time)),k=l.slice(0,10),q=(d[k]=d[k]||{t:[],c:3,h:99});q.t.push(x.data.instant.details.air_temperature);const n=x.data.next_6_hours||x.data.next_1_hours,h=Math.abs(+l.slice(11,13)-13);if(n&&h<q.h){q.h=h;q.c=simbolo(n.summary.symbol_code)}});
+  const p=s[0].data,n=p.next_1_hours||p.next_6_hours;
+  return{ahora:[p.instant.details.air_temperature,simbolo(n?.summary.symbol_code),p.instant.details.wind_speed*3.6],ocaso:'',dias:Object.fromEntries(Object.entries(d).filter(([,q])=>q.t.length>3).map(([k,q])=>[k,[q.c,Math.max(...q.t),Math.min(...q.t)]]))}};
+ const [vina,santiago]=await Promise.all([uno(LUG.vina),uno(LUG.santiago)]);return{t:chile(),por:'MET Norway',vina,santiago}};
+const VIAJE=['2027-01-19','2027-01-20','2027-01-21','2027-01-22','2027-01-23','2027-01-24'];
+const icono=n=>{const s=el('span');s.innerHTML=IC[n];return s.firstChild};
+const casilla=(d,x,lugar,falta)=>{const l=el('li');l.append(el('small','',dia(d)));if(lugar)l.append(el('span','lu2',lugar));
+ if(x){const [t,i]=cielo(x[0]);l.append(icono(i),el('b','',Math.round(x[1])+'°'),el('span','',Math.round(x[2])+'° de noche'),el('span','lu2',t))}else l.append(el('b','esp',falta));
+ return l};
+const estado=(e,vivo,tx)=>{e.className='est2 '+(vivo?'si':'no');e.textContent=tx};
+let clima=null,vivoC=false,cambio=null,vivoK=false;
+const pintaClima=()=>{
+ const hoy=chile().slice(0,10);
+ for(const [k,id] of [['santiago','ah-s'],['vina','ah-v']]){const a=clima[k].ahora,e=$('#'+id);$('b',e).textContent=Math.round(a[0])+'°';$('span',e).textContent=cielo(a[1])[0]}
+ const oc=clima.vina.ocaso?` Hoy atardece en Viña a las ${clima.vina.ocaso}.`:'';
+ estado($('#cl-e'),vivoC,vivoC?`En vivo, de ${clima.por}.${oc}`:`Ahora no se pudo consultar. Es lo último guardado, del ${sello(clima.t)}. Fuente: ${clima.por}.`);
+ const v=$('#viaje');v.replaceChildren();let hay=0;
+ VIAJE.forEach((d,i)=>{const s=i===0,x=(s?clima.santiago:clima.vina).dias[d];hay+=!!x;const sale=suma(d,-15),l=casilla(d,x,s?'Santiago':'Viña',sale>hoy?`Pronóstico desde el ${+sale.slice(8)}/${+sale.slice(5,7)}`:'Sin dato por ahora');if(i===1){const c=el('i','cum');c.innerHTML=TORTA;l.append(c)}v.append(l)});
+ v.hidden=!hay;$('#viaje-n').textContent=(hay?(suma(VIAJE[0],-7)>hoy?'A más de una semana conviene tomarlo como orientación. ':''):'El pronóstico del 19 aparecería solo desde el 4/1 y el del 24, desde el 9/1.');
+ const s=$('#semana');s.replaceChildren();Object.keys(clima.vina.dias).filter(d=>d>=hoy).slice(0,7).forEach(d=>s.append(casilla(d,clima.vina.dias[d])));
+ if(!s.children.length)s.append(el('li','','Sin pronóstico por ahora'))};
+const TORTA=$('.cum')?.innerHTML||'';
+
+/* cambio */
+const deDolar=async()=>{const j=await trae('https://dolarapi.com/v1/cotizaciones/clp');if(!(j.venta>0))throw 0;return{t:chile(new Date(j.fechaActualizacion)),por:'DolarAPI',v:j.venta}};
+const deRates=async()=>{const j=await trae('https://open.er-api.com/v6/latest/CLP');if(!(j.rates?.ARS>0))throw 0;return{t:chile(new Date(j.time_last_update_unix*1000)),por:'Exchange Rate API',v:j.rates.ARS}};
+const cuenta=()=>{const n=+$('#clp').value.replace(/\D/g,'');$('#ars').textContent=n?'Son '+plata(n*cambio.v):' '};
+const pintaCambio=()=>{const e=$('#ah-c');$('b',e).textContent=plata(cambio.v*1000);$('span',e).textContent='argentinos';
+ $('#cam-n').textContent=`${vivoK?'En vivo. Cotización'+(cambio.por==='DolarAPI'?' oficial':''):'Ahora no se pudo consultar. Última cotización guardada,'} del ${sello(cambio.t)}. Fuente: ${cambio.por}. Con otra forma de pago puede cambiar.`;
+ $$('[data-clp]').forEach(b=>b.textContent=plata(b.dataset.clp*cambio.v));cuenta()};
+$('#clp').oninput=e=>{const n=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=n?(+n).toLocaleString('es-AR',{useGrouping:'always'}):'';cuenta()};
+
+/* cada fuente tiene su reemplazo, y si no hay ninguna queda lo guardado */
+const primero=async(...f)=>{for(const g of f)try{return await g()}catch{}return null};
+let ultima=0,yendo=false;
+const actualiza=async()=>{if(yendo)return;yendo=true;
+ const [c,k]=await Promise.all([primero(deOpenMeteo,deMet),primero(deDolar,deRates)]);
+ vivoC=!!c;vivoK=!!k;if(c){clima=c;caja.pone('clima',c)}if(k){cambio=k;caja.pone('cambio',k)}
+ pintaClima();pintaCambio();ultima=Date.now();yendo=false;
+ estado($('#ah-e'),c&&k,c&&k?`En vivo, a las ${chile().slice(11,16)} de Chile`:c||k?`${c?'El clima':'El cambio'} está en vivo. ${c?'El cambio':'El clima'} es lo último guardado`:`Sin conexión con las fuentes. Clima del ${sello(clima.t)}, cambio del ${sello(cambio.t)}`)};
+const nuevo=(k,r)=>{const g=caja.lee(k);return g&&g.t>r.t?g:r};
+clima=nuevo('clima',RES.clima);cambio=nuevo('cambio',RES.cambio);
+actualiza();setInterval(()=>{if(!document.hidden)actualiza()},600000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ultima>600000){actualiza();tarifas()}});
+
+/* tarifas: se cargan a mano en tarifas.json. Si no se puede leer, quedan las de la página */
+const tarifas=async()=>{let j;try{j=await trae('tarifas.json?v='+Date.now())}catch{return}
+ $('#tar-t').textContent=j.cargado;
+ const x=k=>{const [a,b]=k.split('.');return j.lugares[a]?.[b]},ok=u=>/^https:\/\//.test(u||'');
+ $$('[data-tar]').forEach(e=>{const t=x(e.dataset.tar);if(!t)return;for(const c of ['precio','detalle','visto']){const n=$(`[data-c=${c}]`,e);if(n&&t[c]&&!(c==='precio'&&n.dataset.clp))n.textContent=t[c]}
+  e.classList.toggle('no',/^Sin lugar/i.test(t.visto));if(e.href&&ok(t.link))e.href=t.link});
+ $$('[data-lk]').forEach(a=>{const t=x(a.dataset.lk);if(t&&ok(t.link))a.href=t.link})};
+tarifas();
+
+/* los dos caminos: cambian paradas, noches y tarifas */
+$$('[data-ir]').forEach(b=>b.onclick=()=>{const p=b.dataset.ir;$$('[data-ir]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ir===p));$$('[data-plan]').forEach(x=>x.hidden=x.dataset.plan!==p)});
+const tipo=t=>{$$('[data-op]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.op===t));$$('.car').forEach(c=>c.hidden=c.dataset.t!==t)};
+$$('[data-op]').forEach(b=>b.onclick=()=>tipo(b.dataset.op));
+// menú: marca la sección que se está viendo
+const na=$$('nav a'),DE={el19:'vuelo',definir:'opinar',plazos:'opinar'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
+$$('#inicio,main>section[id]').forEach(s=>io.observe(s));
+const hoy=chile().slice(0,10);$$('.lin li').find(l=>l.dataset.f>=hoy)?.classList.add('pr');
+
+/* mapa real */
+const fic=$('#fic'),marca=id=>$$('.ops button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pu===id));
+const mapa=()=>{
+ const m=L.map('lienzo',{scrollWheelZoom:false,minZoom:7,maxZoom:18,maxBounds:[[-35,-73.500],[-31,-69]]});
+ m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');let bien=0,malas=0;
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})
+  .on('tileload',()=>{bien++;$('#mfa').hidden=true}).on('tileerror',()=>{malas++;if(!bien&&malas>3)$('#mfa').hidden=false}).addTo(m);
+ m.on('focus',()=>m.scrollWheelZoom.enable()).on('blur',()=>m.scrollWheelZoom.disable());
+ const VI=[-33.0245,-71.5519],SA=[-33.4372,-70.6506],curva=[];for(let i=0;i<=24;i++){const t=i/24,c=[-33.13,-71.05];curva.push([0,1].map(k=>(1-t)**2*SA[k]+2*t*(1-t)*c[k]+t*t*VI[k]))}
+ L.polyline(curva,{color:'#d9541a',weight:4,dashArray:'2 10',lineCap:'round',interactive:false}).addTo(m);
+ const vista=v=>v==='todo'?m.fitBounds([[-33.62,-71.78],[-32.48,-70.58]]):v==='stgo'?m.setView(SA,12):m.setView([-33.005,-71.555],m.getSize().x<600?11:12);
+ vista('vina');$$('[data-v]').forEach(b=>b.onclick=()=>vista(b.dataset.v));
+ const pus=PU.sort((a,b)=>a.n-b.n).map(p=>{const k=L.marker(p.p,{icon:L.divIcon({className:'pu '+p.c,html:`<span class="pi">${p.i}</span><span class="pl"></span>`,iconSize:[0,0]}),title:p.t,alt:p.t,keyboard:true,riseOnHover:true}).addTo(m),e=k.getElement();
+  $('.pl',e).textContent=p.t;const o={p,k,e,w:0};k.on('click',()=>abre(o));return o});
+ // primero entran todos los íconos, por orden de importancia; después, los nombres que quepan
+ const acomoda=()=>{const an=m.getSize().x,caj=[],ven=[],ch=(a,yo)=>caj.some(b=>b!==yo&&a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
+  for(const o of pus){const q=m.latLngToContainerPoint(o.p.p),z=o.p.c==='pla'?12:14,act=o.e.classList.contains('act'),c=[q.x-z,q.y-z,q.x+z,q.y+z],ve=act||!ch(c);
+   o.e.classList.toggle('oc',!ve);o.e.tabIndex=ve?0:-1;if(ve){caj.push(c);ven.push([o,q,act,c])}}
+  for(const [o,q,act,c] of ven){const r=o.p.c==='pla'?13:19,w=o.w||(o.w=$('.pl',o.e).offsetWidth),der=[q.x+r,q.y-12,q.x+r+w+6,q.y+12],izq=[q.x-r-w-6,q.y-12,q.x-r,q.y+12],d=der[2]<an&&!ch(der,c),i=izq[0]>0&&!ch(izq,c),iz=!d&&(i||der[2]>=an),le=act||d||i;
+   o.e.classList.toggle('iz',iz);o.e.classList.toggle('sl',!le);if(le)caj.push(iz?izq:der)}};
+ const abre=o=>{pus.forEach(x=>x.e.classList.toggle('act',x===o));marca(o.p.id);fic.replaceChildren($('#f-'+o.p.id).content.cloneNode(true));$$('[data-op-ir]',fic).forEach(a=>a.onclick=()=>tipo(a.dataset.opIr));acomoda()};
+ m.on('moveend zoomend resize',acomoda);document.fonts?.ready.then(()=>{pus.forEach(o=>o.w=0);acomoda()});abre(pus[0]);
+ $$('.ops button').forEach(b=>b.onclick=()=>{const o=pus.find(x=>x.p.id===b.dataset.pu);m.setView(o.p.p,o.p.id==='stgo'?12:13);abre(o)});
+};
+const sinMapa=()=>{$('#mfa').hidden=false};
+new IntersectionObserver((es,ob)=>{if(!es.some(e=>e.isIntersecting))return;ob.disconnect();
+ const c=el('link');c.rel='stylesheet';c.href='leaflet/leaflet.css';const listo=()=>{const s=el('script');s.src='leaflet/leaflet.js';s.onload=mapa;s.onerror=sinMapa;document.head.append(s)};c.onload=listo;c.onerror=sinMapa;document.head.prepend(c)},{rootMargin:'900px'}).observe($('#lienzo'));
+
+/* respuestas de Thomi: solo arman el texto, no se guardan ni se mandan solas */
+const cam=$$('#resp textarea'),texto=()=>'Equipo Roque, mis respuestas\n'+cam.map(t=>'\n'+t.parentNode.firstChild.textContent+'\n'+(t.value.trim()||'Todavía no sé')).join('\n');
+const arma=()=>{$('#wa').href='https://wa.me/?text='+encodeURIComponent(texto())};
+cam.forEach(t=>t.oninput=arma);arma();
+$('#cop').onclick=()=>{const d=()=>{$('#nota').textContent='Copiado. Lo pegás donde quieras.'};navigator.clipboard?.writeText?navigator.clipboard.writeText(texto()).then(d,()=>{$('#nota').textContent='No se pudo copiar. Probá con WhatsApp.'}):$('#nota').textContent='No se pudo copiar. Probá con WhatsApp.'};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),d=a&&$(a.getAttribute('href'));if(!d)return;e.preventDefault();d.scrollIntoView({behavior:suave,block:'start'});d.tabIndex=-1;d.focus({preventScroll:true})});

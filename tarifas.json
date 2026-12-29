@@ -1,0 +1,69 @@
+{
+ "cargado": "29/12 a las 13:04",
+ "lugares": {
+  "noche-santiago": {
+   "unico": {
+    "precio": "USD 38",
+    "detalle": "1 noche para dos",
+    "visto": "Con lugar, visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/1049057261216542400?check_in=2027-01-19&check_out=2027-01-20&adults=2"
+   }
+  },
+  "depto": {
+   "costa": {
+    "precio": "USD 174",
+    "detalle": "3 noches, del 21 al 24, para dos",
+    "visto": "Con lugar, visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-24&adults=2"
+   },
+   "santiago": {
+    "precio": "Pide 3 noches",
+    "detalle": "quedaría para la otra opción",
+    "visto": "Visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-24&adults=2"
+   }
+  },
+  "loft": {
+   "costa": {
+    "precio": "USD 153",
+    "detalle": "3 noches, del 21 al 24, para dos",
+    "visto": "Con lugar, visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/42085291?check_in=2027-01-21&check_out=2027-01-24&adults=2"
+   },
+   "santiago": {
+    "precio": "USD 102",
+    "detalle": "2 noches, del 22 al 24, para dos",
+    "visto": "Con lugar, visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/42085291?check_in=2027-01-22&check_out=2027-01-24&adults=2"
+   }
+  },
+  "pileta": {
+   "costa": {
+    "precio": "USD 134",
+    "detalle": "3 noches, del 21 al 24, para dos",
+    "visto": "Con lugar, visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/1843751703462535921?check_in=2027-01-21&check_out=2027-01-24&adults=2"
+   },
+   "santiago": {
+    "precio": "USD 100",
+    "detalle": "2 noches, del 22 al 24, para dos",
+    "visto": "Con lugar, visto el 29/12",
+    "link": "https://www.airbnb.com.ar/rooms/1843751703462535921?check_in=2027-01-22&check_out=2027-01-24&adults=2"
+   }
+  },
+  "posada": {
+   "costa": {
+    "precio": "$96.083",
+    "detalle": "2 noches, del 19 al 21, para dos",
+    "visto": "Con lugar, visto el 28/12",
+    "link": "https://www.pitchup.com/campsites/chile/valparaiso/valparaiso/concon/posada_del_parque"
+   },
+   "santiago": {
+    "precio": "$96.083",
+    "detalle": "2 noches, del 20 al 22, para dos",
+    "visto": "Con lugar, visto el 28/12",
+    "link": "https://www.pitchup.com/campsites/chile/valparaiso/valparaiso/concon/posada_del_parque"
+   }
+  }
+ }
+}

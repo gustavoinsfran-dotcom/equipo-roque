@@ -277,3 +277,9 @@ label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.chk 
 .ma.full .ve{bottom:max(16px,env(safe-area-inset-bottom))}
 html.mapa-full,html.mapa-full body{overflow:hidden}
 html.mapa-full nav{display:none}
+.bano{margin:6px 0 10px;padding:10px 12px;border-radius:12px;font-weight:800;line-height:1.3}
+.bano small{display:block;font-size:12px;font-weight:700;opacity:.8;margin-bottom:2px}
+.bano-si{background:#e3f4ea;color:#0f5c35}.bano-ojo{background:#fdf1d6;color:#7a5200}.bano-no{background:#fbe1e1;color:#9b1c1c}
+.ley-t{font-weight:800;margin:14px 0 4px}
+.ley{display:flex;flex-direction:column;gap:6px}.ley li{display:flex;align-items:center;gap:6px}
+.ley li{align-items:flex-start}.ley li span{line-height:1.3;padding-top:4px}.ley-e{flex:none;width:24px!important;height:28px!important}

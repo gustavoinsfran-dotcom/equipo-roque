@@ -92,7 +92,7 @@ $$('[data-ir]').forEach(b=>b.onclick=()=>{const p=b.dataset.ir;$$('[data-ir]').f
 const tipo=t=>{$$('[data-op]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.op===t));$$('.car').forEach(c=>c.hidden=c.dataset.t!==t)};
 $$('[data-op]').forEach(b=>b.onclick=()=>tipo(b.dataset.op));
 // menú: marca la sección que se está viendo
-const na=$$('nav a'),DE={ruta:'vuelo',el19:'vuelo',mapa:'lugares',clima:'lugares',definir:'opinar',llevar:'dormir',costos:'dormir'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
+const na=$$('nav a'),DE={ruta:'vuelo',el19:'vuelo',mapa:'lugares',clima:'lugares',definir:'lugares',llevar:'dormir',costos:'dormir'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
 $$('#inicio,main>section[id]').forEach(s=>io.observe(s));
 const hoy=chile().slice(0,10);$$('.lin li').find(l=>l.dataset.f>=hoy)?.classList.add('pr');
 
@@ -127,9 +127,9 @@ new IntersectionObserver((es,ob)=>{if(!es.some(e=>e.isIntersecting))return;ob.di
 const WA='https://wa.me/5491134341489';
 /* respuestas de Thomi: solo arman el texto, no se guardan ni se mandan solas */
 const cam=$$('#resp textarea'),texto=()=>'Equipo Roque, mis respuestas\n'+cam.map(t=>'\n'+t.parentNode.firstChild.textContent+'\n'+(t.value.trim()||'Todavía no sé')).join('\n');
-const arma=()=>{$('#wa').href=WA+'?text='+encodeURIComponent(texto())};
+const arma=()=>{if(!$('#wa'))return;$('#wa').href=WA+'?text='+encodeURIComponent(texto())};
 cam.forEach(t=>t.oninput=arma);arma();
-$('#cop').onclick=()=>{const d=()=>{$('#nota').textContent='Copiado. Lo pegás donde quieras.'};navigator.clipboard?.writeText?navigator.clipboard.writeText(texto()).then(d,()=>{$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'}):$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'};
+if($('#cop'))$('#cop').onclick=()=>{const d=()=>{$('#nota').textContent='Copiado. Lo pegás donde quieras.'};navigator.clipboard?.writeText?navigator.clipboard.writeText(texto()).then(d,()=>{$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'}):$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),d=a&&$(a.getAttribute('href'));if(!d)return;e.preventDefault();d.scrollIntoView({behavior:suave,block:'start'});d.tabIndex=-1;d.focus({preventScroll:true})});
 
 /* vuelo de Thomi: lo carga él; queda en su teléfono y le llega a Gus por WhatsApp. Si Gus lo pasa a tarifas.json ("vueloThomi"), lo ven los dos */

@@ -201,7 +201,7 @@ fetch('tarifas.json?v='+Date.now()).then(r=>r.json()).then(j=>pintaEstados(j.est
  $('#llev-f').onsubmit=e=>{e.preventDefault();const v=$('#llev-i').value.trim();if(v){L.push({t:v,ok:false});$('#llev-i').value='';guarda()}};pinta()})();
 
 /* ===== cuánto saldría, por persona ===== */
-const PLANES={costa:{t:'Opción 1',n:'Llega antes de las 14',air:[134,174],cam:2,stgo:0},santiago:{t:'Opción 2',n:'Llega después de las 14',air:[100,102],cam:2,stgo:38},thomi:{t:'Opción 3',n:'La propuesta de Thomi',air:[100,102],cam:2,stgo:38}};
+const PLANES={thomi:{t:'El viaje completo',n:'2 de carpa, 2 de Airbnb y 1 en Santiago',air:[100,102],cam:2,stgo:38}};
 const CAMP=15000,MICRO=14000; // CLP por persona: camping por noche (idea 1, verano 2026) y micros ida y vuelta con traslados al aeropuerto
 const pintaCostos=()=>{const g=$('#cos-g');if(!g||!cambio)return;g.replaceChildren(...Object.entries(PLANES).map(([k,p])=>{const d=el('div','cos-c'+(k==='thomi'?' th':''));
   const a0=Math.round((p.air[0]+p.stgo)/2),a1=Math.round((p.air[1]+p.stgo)/2),clp=CAMP*p.cam+MICRO,ars=clp*cambio.v;
@@ -226,7 +226,7 @@ const INI={costa:['','2027-01-19T05:20','2027-01-19T07:42','2027-01-19T15:00','2
  thomi:['','2027-01-19T05:20','2027-01-19T07:42','2027-01-19T15:00','2027-01-21T14:00','2027-01-23T13:00','2027-01-24T13:23','2027-01-24T15:30']};
 function pintaRuta(){const ol=$('#rt-et');if(!ol)return;const E=ETAPAS[plan]||ETAPAS.thomi,T=INI[plan]||INI.thomi,n=E.length,ahora=Date.now(),ms=x=>new Date(x+':00-03:00').getTime();
  $('#rt').style.setProperty('--n',n);if(ol.dataset.p!==plan){ol.dataset.p=plan;ol.replaceChildren(...E.map(e=>{const li=el('li');li.innerHTML='<i></i><b></b><small></small>';$('i',li).textContent=e[0];$('b',li).textContent=e[1];$('small',li).textContent=e[2];return li}))}
- const defs=$$('.def li'),hechas=defs.filter(l=>l.classList.contains('ya')).length,avs=$$('#definir details.mas li input[type=checkbox]'),okA=avs.filter(c=>c.checked).length,tot=defs.length+avs.length,org=tot?(hechas+okA)/tot:0;
+ const defs=$$('.def li'),hechas=defs.filter(l=>l.classList.contains('ya')).length,avs=$$('#definir details.mas li input[type=checkbox]'),okA=avs.filter(c=>c.checked).length,YA=4,tot=defs.length+avs.length+YA,org=(hechas+okA+YA)/tot;
  let k=0,frac=org;for(let i=1;i<n;i++)if(ahora>=ms(T[i]))k=i;
  if(k>0){const a=ms(T[k]),b=T[k+1]?ms(T[k+1]):a;frac=b>a?Math.min(1,(ahora-a)/(b-a)):1}
  const fin=k===n-1&&ahora>=ms(T[n]||T[n-1]),pos=fin?1:(k+frac)/(n-1),em=fin?'🏁':k===0?'✈️':E[k][0];
@@ -234,7 +234,7 @@ function pintaRuta(){const ol=$('#rt-et');if(!ol)return;const E=ETAPAS[plan]||ET
  const sp=$('span',ic);if(sp.textContent!==em){ic.classList.remove('cambia');void ic.offsetWidth;ic.classList.add('cambia');sp.textContent=em}
  $$('li',ol).forEach((li,i)=>{li.classList.toggle('rt-pas',i<k||fin);li.classList.toggle('rt-act',i===k&&!fin)});
  const d=Math.ceil((ms('2027-01-19T00:00')-ahora)/864e5);
- $('#rt-est').textContent=fin?'¡Volvimos! Viaje cumplido.':k===0?`Organizando: ${hechas+okA} de ${tot} cosas listas. Faltan ${d} días.`:`Ahora: ${E[k][1].toLowerCase()} (${E[k][2]}).`;
+ $('#rt-est').textContent=fin?'¡Volvimos! Viaje cumplido.':k===0?`Organizando: ${hechas+okA+YA} de ${tot} cosas listas. Faltan ${d} días.`:`Ahora: ${E[k][1].toLowerCase()} (${E[k][2]}).`;
  $('#rt-nota').textContent=k===0?'El ícono avanza a medida que tildamos lo que falta. Desde el 19 se mueve solo, con el viaje.':'Se mueve solo, según el día y la hora de Chile.'}
 document.addEventListener('change',e=>{if(e.target.closest('#definir'))pintaRuta()});document.addEventListener('click',e=>{if(e.target.closest('.def li'))setTimeout(pintaRuta,50)});
 setInterval(pintaRuta,60000);
@@ -242,3 +242,5 @@ setInterval(pintaRuta,60000);
 /* abre de entrada la propuesta de Thomi, sin mover la pantalla */
 (()=>{const b=$('#el19 button[data-ir=thomi]');if(!b)return;const pl=$('#el19 [data-plan=thomi]');$$('#el19 button[data-ir]').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-expanded',x===b)});
  $$('#el19 .opc>[data-plan]').forEach(x=>x.hidden=x!==pl);modoThomi();pintaRuta()})();
+
+pintaRuta();

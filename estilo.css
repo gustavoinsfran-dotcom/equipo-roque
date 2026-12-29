@@ -250,3 +250,9 @@ label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.chk 
 
 .rt-lin{left:calc(50%/var(--n,7));right:calc(50%/var(--n,7))}
 .rt-ico{margin-left:calc(50%/var(--n,7))}
+.yaesta{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,#14804a 12%,var(--carta));border-radius:16px;padding:12px 14px;margin:0 0 24px}.yaesta .ic{flex:none;width:24px;height:24px;border-radius:50%;padding:5px;stroke-width:4;background:#14804a;color:#fff}
+.stgo23{margin:-4px 0 18px}
+.cos-g{grid-template-columns:1fr!important;max-width:460px}
+.yaesta{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,#14804a 12%,var(--carta));border-radius:16px;padding:12px 14px;margin:0 0 24px}.yaesta .ic{flex:none;width:24px;height:24px;border-radius:50%;padding:5px;stroke-width:4;background:#14804a;color:#fff}
+.stgo23{margin:-4px 0 18px}
+.cos-g{grid-template-columns:1fr!important;max-width:460px}

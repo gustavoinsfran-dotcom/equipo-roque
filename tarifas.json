@@ -4,9 +4,9 @@
   "noche-santiago": {
    "unico": {
     "precio": "USD 38",
-    "detalle": "1 noche para dos",
+    "detalle": "1 noche para dos. Precio visto para el 19",
     "visto": "Con lugar, visto el 29/12",
-    "link": "https://www.airbnb.com.ar/rooms/1049057261216542400?check_in=2027-01-19&check_out=2027-01-20&adults=2"
+    "link": "https://www.airbnb.com.ar/rooms/1049057261216542400?check_in=2027-01-23&check_out=2027-01-24&adults=2"
    }
   },
   "depto": {
@@ -17,10 +17,10 @@
     "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-24&adults=2"
    },
    "santiago": {
-    "precio": "Pide 3 noches",
-    "detalle": "quedaría para la otra opción",
+    "precio": "No entraría",
+    "detalle": "Pide mínimo 3 noches y serían 2",
     "visto": "Visto el 29/12",
-    "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-24&adults=2"
+    "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-23&adults=2"
    }
   },
   "loft": {
@@ -32,9 +32,9 @@
    },
    "santiago": {
     "precio": "USD 102",
-    "detalle": "2 noches, del 22 al 24, para dos",
+    "detalle": "2 noches para dos. Precio visto para el 22 al 24",
     "visto": "Con lugar, visto el 29/12",
-    "link": "https://www.airbnb.com.ar/rooms/42085291?check_in=2027-01-22&check_out=2027-01-24&adults=2"
+    "link": "https://www.airbnb.com.ar/rooms/42085291?check_in=2027-01-21&check_out=2027-01-23&adults=2"
    }
   },
   "pileta": {
@@ -46,9 +46,9 @@
    },
    "santiago": {
     "precio": "USD 100",
-    "detalle": "2 noches, del 22 al 24, para dos",
+    "detalle": "2 noches para dos. Precio visto para el 22 al 24",
     "visto": "Con lugar, visto el 29/12",
-    "link": "https://www.airbnb.com.ar/rooms/1843751703462535921?check_in=2027-01-22&check_out=2027-01-24&adults=2"
+    "link": "https://www.airbnb.com.ar/rooms/1843751703462535921?check_in=2027-01-21&check_out=2027-01-23&adults=2"
    }
   },
   "posada": {
@@ -65,5 +65,8 @@
     "link": "https://www.pitchup.com/campsites/chile/valparaiso/valparaiso/concon/posada_del_parque"
    }
   }
+ },
+ "estados": {
+  "depto": "descartado"
  }
 }

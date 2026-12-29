@@ -83,7 +83,7 @@ tarifas().then(()=>pesifica());
 
 /* precios en dólares de Airbnb, pasados a pesos (dólar tarjeta, o el oficial si no responde) */
 let usd=caja.lee('usd');
-const pesifica=()=>{if(!usd)return;$$('[data-c=precio]').forEach(b=>{const m=b.textContent.match(/USD\s*([\d.,]+)/)||(b.dataset.usd&&[0,b.dataset.usd]);if(!m)return;const n=+String(m[1]).replace(/[.,]/g,'');b.dataset.usd=n;b.textContent=plata(n*usd.v);b.title=`USD ${n}, al dólar ${usd.n} del ${usd.t}`})};
+const pesifica=()=>{return;/* Airbnb queda en dólares, a pedido de Gus */if(!usd)return;$$('[data-c=precio]').forEach(b=>{const m=b.textContent.match(/USD\s*([\d.,]+)/)||(b.dataset.usd&&[0,b.dataset.usd]);if(!m)return;const n=+String(m[1]).replace(/[.,]/g,'');b.dataset.usd=n;b.textContent=plata(n*usd.v);b.title=`USD ${n}, al dólar ${usd.n} del ${usd.t}`})};
 (async()=>{for(const f of [async()=>{const j=await trae('https://dolarapi.com/v1/dolares/tarjeta');return{n:'tarjeta',v:j.venta,t:new Date(j.fechaActualizacion).toLocaleDateString('es-AR')}},async()=>{const j=await trae('https://open.er-api.com/v6/latest/USD');return{n:'oficial',v:j.rates.ARS,t:new Date(j.time_last_update_unix*1000).toLocaleDateString('es-AR')}}])try{const r=await f();if(r.v>0){usd=r;caja.pone('usd',r);break}}catch{}pesifica()})();
 
 /* los dos caminos: cambian paradas, noches y tarifas */

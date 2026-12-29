@@ -92,7 +92,7 @@ $$('[data-ir]').forEach(b=>b.onclick=()=>{const p=b.dataset.ir;$$('[data-ir]').f
 const tipo=t=>{$$('[data-op]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.op===t));$$('.car').forEach(c=>c.hidden=c.dataset.t!==t)};
 $$('[data-op]').forEach(b=>b.onclick=()=>tipo(b.dataset.op));
 // menú: marca la sección que se está viendo
-const na=$$('nav a'),DE={ruta:'vuelo',el19:'vuelo',mapa:'lugares',clima:'lugares',definir:'lugares',llevar:'dormir',costos:'dormir'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
+const na=$$('nav a'),DE={ruta:'vuelo',el19:'vuelo',clima:'lugares',definir:'lugares',llevar:'dormir',costos:'dormir'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
 $$('#inicio,main>section[id]').forEach(s=>io.observe(s));
 const hoy=chile().slice(0,10);$$('.lin li').find(l=>l.dataset.f>=hoy)?.classList.add('pr');
 
@@ -180,7 +180,7 @@ const escudo=(c,icono,est)=>{const marca=est==='no'?'<path d="M22 26L98 110M98 2
  return `<svg class="escm" viewBox="-4 -4 128 146" aria-hidden="true"><path d="${ESC_O}" fill="#fff"/><path d="${ESC_I}" fill="${COL[c]||'#17545f'}"/><g transform="translate(27 30) scale(2.75)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icono}</g>${marca}</svg>`};
 const interior=h=>(h.match(/<svg[^>]*>([\s\S]*)<\/svg>/)||[,''])[1].replace(/<svg[\s\S]*$/,'');
 let escudado=false;
-function escudar(){if(escudado)return;escudado=true;
+function escudar(){if(escudado)return;escudado=true;{const d=PU.findIndex(p=>p.id==='depto');if(d>=0)PU.splice(d,1);$('.ops button[data-pu=depto]')?.remove()}
  PU.forEach(p=>{if(p.c==='base')return;const est=(p.i.match(/class="sem ([a-z]+)/)||[])[1];p.i=escudo(p.c,p.c==='pla'?OLA:interior(p.i),est)});
  if(!PU.find(p=>p.id==='sombras'))PU.push({id:'sombras',c:'carpa',n:6,t:'Sombras del Valle (aprox.)',p:[-32.80,-71.47],i:escudo('carpa','<path d="M12 5L2.500 20h19zM12 5l-1-2M12 5l1-2M12 12l-4 8M12 12l4 8"/>')},{id:'panal',c:'carpa',n:7,t:'El Panal, glamping',p:[-32.655,-71.425],i:escudo('carpa','<path d="M12 5L2.500 20h19zM12 5l-1-2M12 5l1-2M12 12l-4 8M12 12l4 8"/>')});
  PU.forEach(p=>{if(!$('#f-'+p.id)){const t=el('template');t.id='f-'+p.id;t.innerHTML=`<div class="fi2"><h3>${p.t}</h3><p>Idea de camping, a elegir por Thomi. <a href="#op-${p.id}" data-op-ir="carpa">Ver la ficha</a></p></div>`;document.body.append(t)}})}

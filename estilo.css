@@ -258,3 +258,14 @@ label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.chk 
 .cos-g{grid-template-columns:1fr!important;max-width:460px}
 .bol-t .tr p b:empty{display:none}.bol-t .tr p:empty{min-width:20px}
 .bol-t .tr p:last-child b{font-size:clamp(20px,6vw,30px)}
+/* nombres como sticker sobre el boleto */
+.bt2{position:relative;overflow:visible}
+.bol{overflow:visible}
+.bt2 b{display:inline-block;margin:6px 0;padding:6px 10px 7px;border-radius:12px;background:#2f97a8;color:#fff;border:3px solid #fff;font-size:17px;font-weight:800;line-height:1;transform:rotate(-9deg);box-shadow:0 4px 10px #0005;letter-spacing:.01em}
+.bol-th .bt2 b{background:#f26b2f;transform:rotate(7deg)}
+.bt2 b::after{content:"";position:absolute}
+.bol{position:relative}.vu{gap:22px}
+.bt2 small:first-child{display:none}
+.bt2 b{position:absolute;top:-14px;right:-8px;margin:0;font-size:19px;padding:7px 12px 8px;z-index:2}
+.bt2{justify-content:center}
+

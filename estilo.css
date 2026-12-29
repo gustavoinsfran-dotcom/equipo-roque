@@ -134,3 +134,4 @@ footer{background:#10272d;color:#cfe4e7;padding:30px max(20px,5vw) 36px;display:
 @media(min-width:900px){.ops{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.ops button{font-size:14px;padding:0 9px;white-space:normal;text-align:left;line-height:1.15}.fic img{aspect-ratio:2/1}}
 @media(min-width:760px){.hero{padding-left:max(20px,5vw,(100vw - 1120px)/2);padding-right:max(20px,5vw,(100vw - 1120px)/2);min-height:min(calc(100svh - 170px),760px)}.lema{max-width:none}}
 .pq{align-content:start}
+.cuenta{font-weight:700;font-size:1.3rem;letter-spacing:.01em;margin:.35rem 0 .2rem}

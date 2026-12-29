@@ -40,7 +40,7 @@ const pintaClima=()=>{
  const oc=clima.vina.ocaso?` Hoy atardece en Viña a las ${clima.vina.ocaso}.`:'';
  estado($('#cl-e'),vivoC,vivoC?`En vivo, de ${clima.por}.${oc}`:`Ahora no se pudo consultar. Es lo último guardado, del ${sello(clima.t)}. Fuente: ${clima.por}.`);
  const v=$('#viaje');v.replaceChildren();let hay=0;
- VIAJE.forEach((d,i)=>{const s=i===0,x=(s?clima.santiago:clima.vina).dias[d];hay+=!!x;const sale=suma(d,-15),l=casilla(d,x,s?'Santiago':'Viña',sale>hoy?`Pronóstico desde el ${+sale.slice(8)}/${+sale.slice(5,7)}`:'Sin dato por ahora');if(i===1){const c=el('i','cum');c.innerHTML=TORTA;l.append(c)}v.append(l)});
+ VIAJE.forEach((d,i)=>{const s=i===0,x=(s?clima.santiago:clima.vina).dias[d];hay+=!!x;const sale=suma(d,-15),l=casilla(d,x,s?'Santiago':'Viña',sale>hoy?`Pronóstico desde el ${+sale.slice(8)}/${+sale.slice(5,7)}`:'Sin dato por ahora');v.append(l)});
  v.hidden=!hay;$('#viaje-n').textContent=(hay?(suma(VIAJE[0],-7)>hoy?'A más de una semana conviene tomarlo como orientación. ':''):'El pronóstico del 19 aparecería solo desde el 4/1 y el del 24, desde el 9/1.');
  const s=$('#semana');s.replaceChildren();Object.keys(clima.vina.dias).filter(d=>d>=hoy).slice(0,7).forEach(d=>s.append(casilla(d,clima.vina.dias[d])));
  if(!s.children.length)s.append(el('li','','Sin pronóstico por ahora'))};
@@ -66,7 +66,7 @@ const actualiza=async()=>{if(yendo)return;yendo=true;
 const nuevo=(k,r)=>{const g=caja.lee(k);return g&&g.t>r.t?g:r};
 clima=nuevo('clima',RES.clima);cambio=nuevo('cambio',RES.cambio);
 actualiza();setInterval(()=>{if(!document.hidden)actualiza()},600000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ultima>600000){actualiza();tarifas()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-ultima>600000){actualiza();tarifas().then(pesifica)}});
 
 /* tarifas: se cargan a mano en tarifas.json. Si no se puede leer, quedan las de la página */
 const tarifas=async()=>{let j;try{j=await trae('tarifas.json?v='+Date.now())}catch{return}
@@ -75,7 +75,16 @@ const tarifas=async()=>{let j;try{j=await trae('tarifas.json?v='+Date.now())}cat
  $$('[data-tar]').forEach(e=>{const t=x(e.dataset.tar);if(!t)return;for(const c of ['precio','detalle','visto']){const n=$(`[data-c=${c}]`,e);if(n&&t[c]&&!(c==='precio'&&n.dataset.clp))n.textContent=t[c]}
   e.classList.toggle('no',/^Sin lugar/i.test(t.visto));if(e.href&&ok(t.link))e.href=t.link});
  $$('[data-lk]').forEach(a=>{const t=x(a.dataset.lk);if(t&&ok(t.link))a.href=t.link})};
-tarifas();
+tarifas().then(()=>pesifica());
+
+/* cuenta regresiva */
+(()=>{const e=$('#cuenta');if(!e)return;const d=Math.ceil((new Date('2027-01-19T00:00:00-03:00')-Date.now())/864e5);
+ e.textContent=d>1?`Faltan ${d} días`:d===1?'Falta 1 día':d===0?'¡Hoy arranca el viaje!':'Equipo Roque en marcha'})();
+
+/* precios en dólares de Airbnb, pasados a pesos (dólar tarjeta, o el oficial si no responde) */
+let usd=null;
+const pesifica=()=>{if(!usd)return;$$('[data-c=precio]').forEach(b=>{const m=b.textContent.match(/USD\s*([\d.,]+)/);if(!m)return;const n=+m[1].replace(/[.,]/g,'');b.textContent=plata(n*usd.v);b.title=`USD ${n}, al dólar ${usd.n} del ${usd.t}`})};
+(async()=>{for(const f of [async()=>{const j=await trae('https://dolarapi.com/v1/dolares/tarjeta');return{n:'tarjeta',v:j.venta,t:new Date(j.fechaActualizacion).toLocaleDateString('es-AR')}},async()=>{const j=await trae('https://open.er-api.com/v6/latest/USD');return{n:'oficial',v:j.rates.ARS,t:new Date(j.time_last_update_unix*1000).toLocaleDateString('es-AR')}}])try{const r=await f();if(r.v>0){usd=r;break}}catch{}pesifica()})();
 
 /* los dos caminos: cambian paradas, noches y tarifas */
 $$('[data-ir]').forEach(b=>b.onclick=()=>{const p=b.dataset.ir;$$('[data-ir]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ir===p));$$('[data-plan]').forEach(x=>x.hidden=x.dataset.plan!==p)});

@@ -189,3 +189,5 @@ label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.chk 
 .desp{padding:16px 2px 6px;animation:desp .35s ease both}
 @keyframes desp{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.desp{animation:none}}
+.op2 button>small,.op2 button>b,.op2 button>span,.op2 button>em{display:block;text-align:left}
+.op2 button{width:100%;-webkit-appearance:none;appearance:none}

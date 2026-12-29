@@ -16,10 +16,10 @@ h2{font-size:clamp(30px,4.6vw,46px);line-height:1.06;font-weight:800;letter-spac
 .bo2{display:flex;flex-wrap:wrap;gap:10px}
 .est{display:flex;align-items:center;gap:5px;font-size:16px}.est .ic{width:19px;height:19px;fill:var(--sol);stroke:var(--sol)}
 /* portada */
-.hero{min-height:min(86svh,820px);display:flex;flex-direction:column;justify-content:space-between;color:#fff;padding:22px max(20px,5vw) 40px;background:linear-gradient(#0f3a4299,#1b5a6500 24%,#1b5a6500 42%,#174f59d9 78%,#174f59),url(fotos/mar.webp) 50% 35%/cover #174f59}
+.hero{min-height:min(86svh,820px);display:flex;flex-direction:column;justify-content:space-between;color:#fff;padding:22px max(20px,5vw) 40px;background:linear-gradient(#0f3a4299,#1b5a6500 24%,#1b5a6500 42%,#174f59d9 78%,#174f59),url('https://images.pexels.com/photos/12814779/pexels-photo-12814779.jpeg?auto=compress&cs=tinysrgb&w=900') 50% 50%/cover,url(fotos/mar.webp) 50% 35%/cover #174f59}
 .cab{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.marca{display:flex;align-items:center;gap:11px;font-weight:700;font-size:20px;letter-spacing:-.01em}.marca svg{width:38px;height:auto}.act{font-size:14px;background:#0f3a42b8;padding:6px 12px;border-radius:99px}
 .hero h1{font:800 clamp(46px,13vw,112px)/.95 Onest,system-ui,sans-serif;letter-spacing:-.05em;margin:0}.lug{font-size:clamp(20px,2.6vw,28px);font-weight:600;margin-top:12px}.lema{margin:6px 0 22px;color:#dcebed;max-width:40ch}
-@media(min-width:760px){.hero{background-image:linear-gradient(#0f3a4299,#1b5a6500 24%,#1b5a6500 46%,#174f59d9 84%,#174f59),url(fotos/marancho.webp);background-position:0 0,50% 55%}}
+@media(min-width:760px){.hero{background-image:linear-gradient(#0f3a4299,#1b5a6500 24%,#1b5a6500 46%,#174f59d9 84%,#174f59),url('https://images.pexels.com/photos/12814779/pexels-photo-12814779.jpeg?auto=compress&cs=tinysrgb&w=1800'),url(fotos/marancho.webp);background-position:0 0,50% 50%,50% 55%;background-size:auto,cover,cover}}
 /* menú */
 nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}nav div{display:flex;max-width:1120px;margin:auto}
 nav a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 6px;color:var(--soft);text-decoration:none;font-weight:600;font-size:15px}nav a[aria-current]{color:var(--link);box-shadow:inset 0 -3px var(--sol)}

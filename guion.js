@@ -92,13 +92,13 @@ $$('[data-ir]').forEach(b=>b.onclick=()=>{const p=b.dataset.ir;$$('[data-ir]').f
 const tipo=t=>{$$('[data-op]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.op===t));$$('.car').forEach(c=>c.hidden=c.dataset.t!==t)};
 $$('[data-op]').forEach(b=>b.onclick=()=>tipo(b.dataset.op));
 // menú: marca la sección que se está viendo
-const na=$$('nav a'),DE={el19:'vuelo',mapa:'lugares',clima:'lugares',definir:'opinar'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
+const na=$$('nav a'),DE={ruta:'vuelo',el19:'vuelo',mapa:'lugares',clima:'lugares',definir:'opinar',llevar:'dormir',costos:'dormir'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
 $$('#inicio,main>section[id]').forEach(s=>io.observe(s));
 const hoy=chile().slice(0,10);$$('.lin li').find(l=>l.dataset.f>=hoy)?.classList.add('pr');
 
 /* mapa real */
 const fic=$('#fic'),marca=id=>$$('.ops button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pu===id));
-const mapa=()=>{
+const mapa=()=>{escudar();
  const m=L.map('lienzo',{scrollWheelZoom:false,minZoom:7,maxZoom:18,maxBounds:[[-35,-73.500],[-31,-69]]});
  m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');let bien=0,malas=0;
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'})
@@ -139,7 +139,7 @@ const boleto=(dia,a,b,ha,hb)=>{const d=el('div','bol bol-t');d.innerHTML=`<div c
 const pintaVT=v=>{$$('.bol-t').forEach(x=>x.remove());if(!v)return;const vu=$('.vu');
  if(v.is||v.il)vu.append(boleto(v.if,v.id,'Santiago',v.is,v.il));if(v.vs||v.vl)vu.append(boleto(v.vf,'Santiago',v.vd,v.vs,v.vl));
  VT.forEach(k=>{const i=$(`#fvt [name=${k}]`);if(i&&v[k])i.value=v[k]});
- if(v.il){const p=+v.il.slice(0,2)<14?'costa':'santiago';$(`[data-ir=${p}]`)?.click()}
+ if(v.il){const p=+v.il.slice(0,2)<14?'thomi':'santiago';{const bb=$(`#el19 [data-ir=${p}]`);if(bb&&bb.getAttribute('aria-expanded')!=='true')bb.click()}}
  const l=$$('.def li').find(x=>/Llegada de Thomi/.test(x.textContent));if(l&&v.il)marcaDef(l,true)};
 $('#fvt')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),v={};VT.forEach(k=>v[k]=(f.get(k)||'').trim());caja.pone('vuelo-thomi',v);pintaVT(v);
  const t=`Equipo Roque: mi vuelo\n\nIda: ${v.if}, sale de ${v.id||'?'} a las ${v.is||'?'}, llega a Santiago a las ${v.il||'?'}\nVuelta: ${v.vf}, sale de Santiago a las ${v.vs||'?'}, llega a ${v.vd||'?'} a las ${v.vl||'?'}${v.ae?'\nVuelo: '+v.ae:''}`;
@@ -169,3 +169,76 @@ if(av){av.parentNode.open=true;$$('li',av.parentNode).forEach(li=>{const k='av:'
  // la tarifa de Dormir sigue mostrando la opción 1 hasta que se elija otra
  $$('[data-plan]').filter(x=>!sec.contains(x)).forEach(x=>x.hidden=x.dataset.plan!=='costa');
 })();
+
+/* ===== escudo del Equipo Roque en cada punto del mapa ===== */
+const ESC_O='M60 2C78 11 96 14 115 14V68C115 102 92 125 60 137 28 125 5 102 5 68V14C24 14 42 11 60 2z',ESC_I='M60 9C76 17 92 20 108 20V68C108 98 88 118 60 129 32 118 12 98 12 68V20C28 20 44 17 60 9z';
+const OLA='<path d="M3 13c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2M3 17.5c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 3 2"/>';
+const COL={casa:'#17545f',carpa:'#2c6b3a',ciu:'#4b5b66',sit:'#f26b2f',pla:'#2f97a8'};
+const escudo=(c,icono,est)=>{const marca=est==='no'?'<path d="M22 26L98 110M98 26L22 110" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M22 26L98 110M98 26L22 110" stroke="#d62828" stroke-width="13" stroke-linecap="round"/>'
+  :est==='ver'?'<circle cx="98" cy="24" r="22" fill="#e09a00" stroke="#fff" stroke-width="5"/><path d="M98 12v14M98 34v.5" stroke="#fff" stroke-width="7" stroke-linecap="round"/>'
+  :est==='apta'?'<circle cx="98" cy="24" r="22" fill="#14804a" stroke="#fff" stroke-width="5"/><path d="M87 24l8 8 14-15" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>':'';
+ return `<svg class="escm" viewBox="-4 -4 128 146" aria-hidden="true"><path d="${ESC_O}" fill="#fff"/><path d="${ESC_I}" fill="${COL[c]||'#17545f'}"/><g transform="translate(27 30) scale(2.75)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icono}</g>${marca}</svg>`};
+const interior=h=>(h.match(/<svg[^>]*>([\s\S]*)<\/svg>/)||[,''])[1].replace(/<svg[\s\S]*$/,'');
+let escudado=false;
+function escudar(){if(escudado)return;escudado=true;
+ PU.forEach(p=>{if(p.c==='base')return;const est=(p.i.match(/class="sem ([a-z]+)/)||[])[1];p.i=escudo(p.c,p.c==='pla'?OLA:interior(p.i),est)});
+ if(!PU.find(p=>p.id==='sombras'))PU.push({id:'sombras',c:'carpa',n:6,t:'Sombras del Valle (aprox.)',p:[-32.80,-71.47],i:escudo('carpa','<path d="M12 5L2.500 20h19zM12 5l-1-2M12 5l1-2M12 12l-4 8M12 12l4 8"/>')},{id:'panal',c:'carpa',n:7,t:'El Panal, glamping',p:[-32.655,-71.425],i:escudo('carpa','<path d="M12 5L2.500 20h19zM12 5l-1-2M12 5l1-2M12 12l-4 8M12 12l4 8"/>')});
+ PU.forEach(p=>{if(!$('#f-'+p.id)){const t=el('template');t.id='f-'+p.id;t.innerHTML=`<div class="fi2"><h3>${p.t}</h3><p>Idea de camping, a elegir por Thomi. <a href="#op-${p.id}" data-op-ir="carpa">Ver la ficha</a></p></div>`;document.body.append(t)}})}
+// leyenda del mapa con los escudos
+$$('.ley li').forEach(li=>{const s=li.querySelector('svg.sem');if(!s)return;const est=['apta','ver','no'].find(k=>s.classList.contains(k));s.outerHTML=escudo('pla',OLA,est).replace('class="escm"','class="escm ley-e"')});
+
+/* ===== estado de cada alojamiento ===== */
+const ESTT={opcion:'Opción',reservado:'Reservado',descartado:'Descartado',elegido:'Elegido'};
+const pintaEstados=e=>$$('.estado').forEach(p=>{const k=(e&&e[p.dataset.id])||p.dataset.est;p.dataset.est=k;p.textContent=ESTT[k]||k;p.closest('.ca')?.classList.toggle('desc',k==='descartado')});
+fetch('tarifas.json?v='+Date.now()).then(r=>r.json()).then(j=>pintaEstados(j.estados)).catch(()=>pintaEstados());
+
+/* ===== qué llevar ===== */
+(()=>{const ul=$('#llev-l');if(!ul)return;const BASE=['La carpa','Bolsas de dormir','Aislantes o colchonetas','Linterna o frontal','Abrigo para la noche','Protector solar','Repelente','Botella de agua'];
+ let L=caja.lee('llevar')||BASE.map(t=>({t,ok:false}));const guarda=()=>{caja.pone('llevar',L);pinta()};
+ const pinta=()=>{ul.replaceChildren(...L.map((x,i)=>{const li=el('li',x.ok?'ok':''),lb=el('label','chk'),c=el('input'),q=el('button','llev-x','×');c.type='checkbox';c.checked=x.ok;c.onchange=()=>{x.ok=c.checked;guarda()};
+   q.type='button';q.title='Sacar';q.setAttribute('aria-label','Sacar '+x.t);q.onclick=()=>{L.splice(i,1);guarda()};lb.append(c,el('span','',x.t));li.append(lb,q);return li}));
+  $('#llev-wa').href=WA+'?text='+encodeURIComponent('Equipo Roque: lo que llevaríamos al camping\n\n'+L.map(x=>(x.ok?'✅ ':'⬜ ')+x.t).join('\n'))};
+ $('#llev-f').onsubmit=e=>{e.preventDefault();const v=$('#llev-i').value.trim();if(v){L.push({t:v,ok:false});$('#llev-i').value='';guarda()}};pinta()})();
+
+/* ===== cuánto saldría, por persona ===== */
+const PLANES={costa:{t:'Opción 1',n:'Llega antes de las 14',air:[134,174],cam:2,stgo:0},santiago:{t:'Opción 2',n:'Llega después de las 14',air:[100,102],cam:2,stgo:38},thomi:{t:'Opción 3',n:'La propuesta de Thomi',air:[100,102],cam:2,stgo:38}};
+const CAMP=15000,MICRO=14000; // CLP por persona: camping por noche (idea 1, verano 2026) y micros ida y vuelta con traslados al aeropuerto
+const pintaCostos=()=>{const g=$('#cos-g');if(!g||!cambio)return;g.replaceChildren(...Object.entries(PLANES).map(([k,p])=>{const d=el('div','cos-c'+(k==='thomi'?' th':''));
+  const a0=Math.round((p.air[0]+p.stgo)/2),a1=Math.round((p.air[1]+p.stgo)/2),clp=CAMP*p.cam+MICRO,ars=clp*cambio.v;
+  d.innerHTML=`<small>${p.t}</small><b class="cos-n"></b><ul><li><span>Airbnb${p.stgo?' + noche en Santiago':''}</span><b>USD ${a0===a1?a0:a0+' a '+a1}</b></li><li><span>Camping, ${p.cam} noches</span><b>${plata(CAMP*p.cam*cambio.v)}</b></li><li><span>Micros</span><b>${plata(MICRO*cambio.v)}</b></li></ul><p class="cos-t">USD ${a0===a1?a0:a0+'–'+a1} + ${plata(ars)}</p>`;$('.cos-n',d).textContent=p.n;return d}))};
+setInterval(pintaCostos,15000);setTimeout(pintaCostos,300);
+
+/* ===== opción 3 (la de Thomi): Dormir muestra precios de 2 noches ===== */
+$$('button[data-ir]').forEach(b=>b.addEventListener('click',()=>{const sec=$('#el19 .in'),p=b.dataset.ir;if(p==='thomi')modoThomi();
+ $$('[data-plan=thomi]').filter(x=>!sec.contains(x)).forEach(x=>x.hidden=p!=='thomi');plan=p;pintaRuta()}));
+let plan='thomi';
+// con la propuesta de Thomi: Airbnb con precios de 2 noches, camping con las fechas del 19 al 21
+function modoThomi(){const sec=$('#el19 .in');$$('[data-plan]').filter(x=>!sec.contains(x)).forEach(x=>{const enCarpa=!!x.closest('.car[data-t=carpa]'),enCasa=!!x.closest('.car[data-t=casa]')||!!x.closest('#dormir details');
+ x.hidden=x.dataset.plan==='thomi'?false:enCarpa?x.dataset.plan!=='costa':enCasa?x.dataset.plan!=='santiago':true})}
+
+/* ===== línea de tiempo: el ícono avanza y se transforma ===== */
+const ETAPAS={costa:[['📋','Previa','hasta el 18'],['✈️','Vuelo','19, 5:20'],['🚌','Micro','19'],['⛺','Carpa','19 al 21'],['🏠','Airbnb','21 al 24'],['✈️','Vuelta','24, 13:23']],
+ santiago:[['📋','Previa','hasta el 18'],['✈️','Vuelo','19, 5:20'],['🏙️','Santiago','19 al 20'],['🚌','Micro','20'],['⛺','Carpa','20 al 22'],['🏠','Airbnb','22 al 24'],['✈️','Vuelta','24, 13:23']],
+ thomi:[['📋','Previa','hasta el 18'],['✈️','Vuelo','19, 5:20'],['🚌','Micro','19'],['⛺','Carpa','19 al 21'],['🏠','Airbnb','21 al 23'],['🏙️','Santiago','23 al 24'],['✈️','Vuelta','24, 13:23']]};
+// hora de Chile (UTC-3 en enero) en el que arranca cada etapa
+const INI={costa:['','2027-01-19T05:20','2027-01-19T07:42','2027-01-19T15:00','2027-01-21T14:00','2027-01-24T13:23','2027-01-24T15:30'],
+ santiago:['','2027-01-19T05:20','2027-01-19T07:42','2027-01-20T09:00','2027-01-20T12:00','2027-01-22T14:00','2027-01-24T13:23','2027-01-24T15:30'],
+ thomi:['','2027-01-19T05:20','2027-01-19T07:42','2027-01-19T15:00','2027-01-21T14:00','2027-01-23T13:00','2027-01-24T13:23','2027-01-24T15:30']};
+function pintaRuta(){const ol=$('#rt-et');if(!ol)return;const E=ETAPAS[plan]||ETAPAS.thomi,T=INI[plan]||INI.thomi,n=E.length,ahora=Date.now(),ms=x=>new Date(x+':00-03:00').getTime();
+ $('#rt').style.setProperty('--n',n);if(ol.dataset.p!==plan){ol.dataset.p=plan;ol.replaceChildren(...E.map(e=>{const li=el('li');li.innerHTML='<i></i><b></b><small></small>';$('i',li).textContent=e[0];$('b',li).textContent=e[1];$('small',li).textContent=e[2];return li}))}
+ const defs=$$('.def li'),hechas=defs.filter(l=>l.classList.contains('ya')).length,avs=$$('#definir details.mas li input[type=checkbox]'),okA=avs.filter(c=>c.checked).length,tot=defs.length+avs.length,org=tot?(hechas+okA)/tot:0;
+ let k=0,frac=org;for(let i=1;i<n;i++)if(ahora>=ms(T[i]))k=i;
+ if(k>0){const a=ms(T[k]),b=T[k+1]?ms(T[k+1]):a;frac=b>a?Math.min(1,(ahora-a)/(b-a)):1}
+ const fin=k===n-1&&ahora>=ms(T[n]||T[n-1]),pos=fin?1:(k+frac)/(n-1),em=fin?'🏁':k===0?'✈️':E[k][0];
+ $('#rt-fill').style.width=(pos*100)+'%';const ic=$('#rt-ico');ic.style.left=`calc(${pos} * (100% - 100% / ${n}))`;
+ const sp=$('span',ic);if(sp.textContent!==em){ic.classList.remove('cambia');void ic.offsetWidth;ic.classList.add('cambia');sp.textContent=em}
+ $$('li',ol).forEach((li,i)=>{li.classList.toggle('rt-pas',i<k||fin);li.classList.toggle('rt-act',i===k&&!fin)});
+ const d=Math.ceil((ms('2027-01-19T00:00')-ahora)/864e5);
+ $('#rt-est').textContent=fin?'¡Volvimos! Viaje cumplido.':k===0?`Organizando: ${hechas+okA} de ${tot} cosas listas. Faltan ${d} días.`:`Ahora: ${E[k][1].toLowerCase()} (${E[k][2]}).`;
+ $('#rt-nota').textContent=k===0?'El ícono avanza a medida que tildamos lo que falta. Desde el 19 se mueve solo, con el viaje.':'Se mueve solo, según el día y la hora de Chile.'}
+document.addEventListener('change',e=>{if(e.target.closest('#definir'))pintaRuta()});document.addEventListener('click',e=>{if(e.target.closest('.def li'))setTimeout(pintaRuta,50)});
+setInterval(pintaRuta,60000);
+
+/* abre de entrada la propuesta de Thomi, sin mover la pantalla */
+(()=>{const b=$('#el19 button[data-ir=thomi]');if(!b)return;const pl=$('#el19 [data-plan=thomi]');$$('#el19 button[data-ir]').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-expanded',x===b)});
+ $$('#el19 .opc>[data-plan]').forEach(x=>x.hidden=x!==pl);modoThomi();pintaRuta()})();

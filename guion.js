@@ -79,7 +79,8 @@ tarifas().then(()=>pesifica());
 
 /* cuenta regresiva */
 (()=>{const e=$('#cuenta');if(!e)return;const d=Math.ceil((new Date('2027-01-19T00:00:00-03:00')-Date.now())/864e5);
- e.textContent=d>1?`Faltan ${d} días`:d===1?'Falta 1 día':d===0?'¡Hoy arranca el viaje!':'Equipo Roque en marcha'})();
+ if(d>0){e.innerHTML=`<span class="cr-ic" aria-hidden="true">⛺</span><b>${d}</b><span class="cr-tx">${d===1?'día':'días'} para<br>el Equipo Roque</span>`}
+ else e.innerHTML=`<span class="cr-ic" aria-hidden="true">🌊</span><span class="cr-tx">${d===0?'¡Hoy arranca<br>el Equipo Roque!':'Equipo Roque<br>en marcha'}</span>`})();
 
 /* precios en dólares de Airbnb, pasados a pesos (dólar tarjeta, o el oficial si no responde) */
 let usd=caja.lee('usd');

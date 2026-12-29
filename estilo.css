@@ -134,7 +134,14 @@ footer{background:#10272d;color:#cfe4e7;padding:30px max(20px,5vw) 36px;display:
 @media(min-width:900px){.ops{display:grid;grid-template-columns:1fr 1fr;overflow:visible}.ops button{font-size:14px;padding:0 9px;white-space:normal;text-align:left;line-height:1.15}.fic img{aspect-ratio:2/1}}
 @media(min-width:760px){.hero{padding-left:max(20px,5vw,(100vw - 1120px)/2);padding-right:max(20px,5vw,(100vw - 1120px)/2);min-height:min(calc(100svh - 170px),760px)}.lema{max-width:none}}
 .pq{align-content:start}
-.cuenta{font-weight:700;font-size:1.3rem;letter-spacing:.01em;margin:.35rem 0 .2rem}
+.cuenta{display:inline-flex;align-items:center;gap:.6rem;margin:.7rem 0 .5rem;padding:.45rem 1.1rem .45rem .6rem;border-radius:999px;background:rgba(242,107,47,.95);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:cr-in .7s cubic-bezier(.2,1.4,.4,1) both}
+.cuenta:empty{display:none}
+.cuenta b{font-size:2.3rem;line-height:1;font-weight:800;letter-spacing:-.02em}
+.cuenta .cr-tx{font-size:.85rem;line-height:1.15;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.cuenta .cr-ic{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#fff;font-size:1.3rem;animation:cr-bote 2.4s ease-in-out infinite}
+@keyframes cr-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes cr-bote{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.cuenta,.cuenta .cr-ic{animation:none}}
 
 /* revisión de UX: navegación de 4, comparación plegada y cierre claro */
 @media(max-width:759px){nav a{font-size:13px}}

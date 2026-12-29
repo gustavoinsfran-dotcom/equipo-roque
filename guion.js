@@ -124,9 +124,35 @@ const sinMapa=()=>{$('#mfa').hidden=false};
 new IntersectionObserver((es,ob)=>{if(!es.some(e=>e.isIntersecting))return;ob.disconnect();
  const c=el('link');c.rel='stylesheet';c.href='leaflet/leaflet.css';const listo=()=>{const s=el('script');s.src='leaflet/leaflet.js';s.onload=mapa;s.onerror=sinMapa;document.head.append(s)};c.onload=listo;c.onerror=sinMapa;document.head.prepend(c)},{rootMargin:'900px'}).observe($('#lienzo'));
 
+const WA='https://wa.me/5491134341489';
 /* respuestas de Thomi: solo arman el texto, no se guardan ni se mandan solas */
 const cam=$$('#resp textarea'),texto=()=>'Equipo Roque, mis respuestas\n'+cam.map(t=>'\n'+t.parentNode.firstChild.textContent+'\n'+(t.value.trim()||'Todavía no sé')).join('\n');
-const arma=()=>{$('#wa').href='https://wa.me/?text='+encodeURIComponent(texto())};
+const arma=()=>{$('#wa').href=WA+'?text='+encodeURIComponent(texto())};
 cam.forEach(t=>t.oninput=arma);arma();
 $('#cop').onclick=()=>{const d=()=>{$('#nota').textContent='Copiado. Lo pegás donde quieras.'};navigator.clipboard?.writeText?navigator.clipboard.writeText(texto()).then(d,()=>{$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'}):$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),d=a&&$(a.getAttribute('href'));if(!d)return;e.preventDefault();d.scrollIntoView({behavior:suave,block:'start'});d.tabIndex=-1;d.focus({preventScroll:true})});
+
+/* vuelo de Thomi: lo carga él; queda en su teléfono y le llega a Gus por WhatsApp. Si Gus lo pasa a tarifas.json ("vueloThomi"), lo ven los dos */
+const AVION=$('.ruta2')?.innerHTML||'',VT=['if','id','is','il','vf','vd','vs','vl','ae'];
+const boleto=(dia,a,b,ha,hb)=>{const d=el('div','bol bol-t');d.innerHTML=`<div class="bt1"><p><small></small><span class="ok">Cargado por Thomi</span></p><div class="tr"><p><b></b><span></span></p><div class="ruta2">${AVION}</div><p><b></b><span></span></p></div></div><div class="bt2"><small>Vuela</small><b>Thomi</b><small>Horas locales</small></div>`;
+ $('small',d).textContent=dia;const p=$$('.tr>p',d);$('b',p[0]).textContent=ha||'--:--';$('span',p[0]).textContent=a||'';$('b',p[1]).textContent=hb||'--:--';$('span',p[1]).textContent=b||'';return d};
+const pintaVT=v=>{$$('.bol-t').forEach(x=>x.remove());if(!v)return;const vu=$('.vu');
+ if(v.is||v.il)vu.append(boleto(v.if,v.id,'Santiago',v.is,v.il));if(v.vs||v.vl)vu.append(boleto(v.vf,'Santiago',v.vd,v.vs,v.vl));
+ VT.forEach(k=>{const i=$(`#fvt [name=${k}]`);if(i&&v[k])i.value=v[k]});
+ if(v.il){const p=+v.il.slice(0,2)<14?'costa':'santiago';$(`[data-ir=${p}]`)?.click()}
+ const l=$$('.def li').find(x=>/Llegada de Thomi/.test(x.textContent));if(l&&v.il)marcaDef(l,true)};
+$('#fvt')?.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),v={};VT.forEach(k=>v[k]=(f.get(k)||'').trim());caja.pone('vuelo-thomi',v);pintaVT(v);
+ const t=`Equipo Roque: mi vuelo\n\nIda: ${v.if}, sale de ${v.id||'?'} a las ${v.is||'?'}, llega a Santiago a las ${v.il||'?'}\nVuelta: ${v.vf}, sale de Santiago a las ${v.vs||'?'}, llega a ${v.vd||'?'} a las ${v.vl||'?'}${v.ae?'\nVuelo: '+v.ae:''}`;
+ window.open(WA+'?text='+encodeURIComponent(t),'_blank','noopener');$('#fvt-n').textContent='Guardado. Ya se ve arriba, con los boletos.';$('#vth').open=false;$('#vuelo').scrollIntoView({behavior:suave})});
+fetch('tarifas.json?v='+Date.now()).then(r=>r.json()).then(j=>pintaVT(j.vueloThomi||caja.lee('vuelo-thomi'))).catch(()=>pintaVT(caja.lee('vuelo-thomi')));
+
+/* listas que se pueden tildar: quedan marcadas en este teléfono */
+const CHK='<svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>',hechos=new Set(caja.lee('hechos')||[]);
+const clave=l=>l.querySelector('b')?.textContent||l.textContent.trim();
+function marcaDef(l,on){l.classList.toggle('ya',on);const m=l.firstElementChild;m.outerHTML=on?CHK:'<i></i>';l.setAttribute('aria-pressed',on);on?hechos.add(clave(l)):hechos.delete(clave(l));caja.pone('hechos',[...hechos])}
+$$('.def li').forEach(l=>{if(l.classList.contains('ya')&&!hechos.has(clave(l))&&/Confirmado/.test(l.textContent))return;
+ l.classList.add('tild');l.tabIndex=0;l.setAttribute('role','button');if(hechos.has(clave(l)))marcaDef(l,true);else l.setAttribute('aria-pressed','false');
+ const t=()=>marcaDef(l,!l.classList.contains('ya'));l.onclick=t;l.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();t()}}});
+const av=[...document.querySelectorAll('details.mas summary')].find(s=>/Qué falta averiguar/.test(s.textContent));
+if(av){av.parentNode.open=true;$$('li',av.parentNode).forEach(li=>{const k='av:'+li.textContent,c=el('input');c.type='checkbox';c.checked=hechos.has(k);const lb=el('label','chk');lb.append(c,el('span','',li.textContent));li.replaceChildren(lb);li.classList.toggle('ok',c.checked);
+ c.onchange=()=>{c.checked?hechos.add(k):hechos.delete(k);li.classList.toggle('ok',c.checked);caja.pone('hechos',[...hechos])}})}

@@ -38,7 +38,7 @@ const pintaClima=()=>{
  const hoy=chile().slice(0,10);
  for(const [k,id] of [['santiago','ah-s'],['vina','ah-v']]){const a=clima[k].ahora,e=$('#'+id);$('b',e).textContent=Math.round(a[0])+'°';$('span',e).textContent=cielo(a[1])[0]}
  const oc=clima.vina.ocaso?` Hoy atardece en Viña a las ${clima.vina.ocaso}.`:'';
- estado($('#cl-e'),vivoC,vivoC?`En vivo, de ${clima.por}.${oc}`:`Ahora no se pudo consultar. Es lo último guardado, del ${sello(clima.t)}. Fuente: ${clima.por}.`);
+ estado($('#cl-e'),vivoC,vivoC?`En vivo.${oc}`:`Guardado del ${sello(clima.t)}.`);
  const v=$('#viaje');v.replaceChildren();let hay=0;
  VIAJE.forEach((d,i)=>{const s=i===0,x=(s?clima.santiago:clima.vina).dias[d];hay+=!!x;const sale=suma(d,-15),l=casilla(d,x,s?'Santiago':'Viña',sale>hoy?`Pronóstico desde el ${+sale.slice(8)}/${+sale.slice(5,7)}`:'Sin dato por ahora');v.append(l)});
  v.hidden=!hay;$('#viaje-n').textContent=(hay?(suma(VIAJE[0],-7)>hoy?'A más de una semana conviene tomarlo como orientación. ':''):'El pronóstico del 19 aparecería solo desde el 4/1 y el del 24, desde el 9/1.');
@@ -51,7 +51,7 @@ const deDolar=async()=>{const j=await trae('https://dolarapi.com/v1/cotizaciones
 const deRates=async()=>{const j=await trae('https://open.er-api.com/v6/latest/CLP');if(!(j.rates?.ARS>0))throw 0;return{t:chile(new Date(j.time_last_update_unix*1000)),por:'Exchange Rate API',v:j.rates.ARS}};
 const cuenta=()=>{const n=+$('#clp').value.replace(/\D/g,'');$('#ars').textContent=n?'Son '+plata(n*cambio.v):' '};
 const pintaCambio=()=>{const e=$('#ah-c');$('b',e).textContent=plata(cambio.v*1000);$('span',e).textContent='argentinos';
- $('#cam-n').textContent=`${vivoK?'En vivo. Cotización'+(cambio.por==='DolarAPI'?' oficial':''):'Ahora no se pudo consultar. Última cotización guardada,'} del ${sello(cambio.t)}. Fuente: ${cambio.por}. Con otra forma de pago puede cambiar.`;
+ $('#cam-n').textContent=`${vivoK?'Cotización':'Última cotización guardada,'} del ${sello(cambio.t)}, de ${cambio.por}.`;
  $$('[data-clp]').forEach(b=>b.textContent=plata(b.dataset.clp*cambio.v));cuenta()};
 $('#clp').oninput=e=>{const n=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=n?(+n).toLocaleString('es-AR',{useGrouping:'always'}):'';cuenta()};
 
@@ -62,7 +62,7 @@ const actualiza=async()=>{if(yendo)return;yendo=true;
  const [c,k]=await Promise.all([primero(deOpenMeteo,deMet),primero(deDolar,deRates)]);
  vivoC=!!c;vivoK=!!k;if(c){clima=c;caja.pone('clima',c)}if(k){cambio=k;caja.pone('cambio',k)}
  pintaClima();pintaCambio();ultima=Date.now();yendo=false;
- estado($('#ah-e'),c&&k,c&&k?`En vivo, a las ${chile().slice(11,16)} de Chile`:c||k?`${c?'El clima':'El cambio'} está en vivo. ${c?'El cambio':'El clima'} es lo último guardado`:`Sin conexión con las fuentes. Clima del ${sello(clima.t)}, cambio del ${sello(cambio.t)}`)};
+ estado($('#ah-e'),c&&k,c&&k?`En vivo, ${chile().slice(11,16)} en Chile`:`Datos guardados del ${sello((c?cambio:clima).t)}`)};
 const nuevo=(k,r)=>{const g=caja.lee(k);return g&&g.t>r.t?g:r};
 clima=nuevo('clima',RES.clima);cambio=nuevo('cambio',RES.cambio);
 actualiza();setInterval(()=>{if(!document.hidden)actualiza()},600000);
@@ -72,7 +72,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 const tarifas=async()=>{let j;try{j=await trae('tarifas.json?v='+Date.now())}catch{return}
  $('#tar-t').textContent=j.cargado;
  const x=k=>{const [a,b]=k.split('.');return j.lugares[a]?.[b]},ok=u=>/^https:\/\//.test(u||'');
- $$('[data-tar]').forEach(e=>{const t=x(e.dataset.tar);if(!t)return;for(const c of ['precio','detalle','visto']){const n=$(`[data-c=${c}]`,e);if(n&&t[c]&&!(c==='precio'&&n.dataset.clp))n.textContent=t[c]}
+ $$('[data-tar]').forEach(e=>{const t=x(e.dataset.tar);if(!t)return;for(const c of ['precio','detalle','visto']){const n=$(`[data-c=${c}]`,e);if(n&&t[c]&&!(c==='precio'&&n.dataset.clp)){n.textContent=t[c];delete n.dataset.usd}}
   e.classList.toggle('no',/^Sin lugar/i.test(t.visto));if(e.href&&ok(t.link))e.href=t.link});
  $$('[data-lk]').forEach(a=>{const t=x(a.dataset.lk);if(t&&ok(t.link))a.href=t.link})};
 tarifas().then(()=>pesifica());
@@ -82,16 +82,16 @@ tarifas().then(()=>pesifica());
  e.textContent=d>1?`Faltan ${d} días`:d===1?'Falta 1 día':d===0?'¡Hoy arranca el viaje!':'Equipo Roque en marcha'})();
 
 /* precios en dólares de Airbnb, pasados a pesos (dólar tarjeta, o el oficial si no responde) */
-let usd=null;
-const pesifica=()=>{if(!usd)return;$$('[data-c=precio]').forEach(b=>{const m=b.textContent.match(/USD\s*([\d.,]+)/);if(!m)return;const n=+m[1].replace(/[.,]/g,'');b.textContent=plata(n*usd.v);b.title=`USD ${n}, al dólar ${usd.n} del ${usd.t}`})};
-(async()=>{for(const f of [async()=>{const j=await trae('https://dolarapi.com/v1/dolares/tarjeta');return{n:'tarjeta',v:j.venta,t:new Date(j.fechaActualizacion).toLocaleDateString('es-AR')}},async()=>{const j=await trae('https://open.er-api.com/v6/latest/USD');return{n:'oficial',v:j.rates.ARS,t:new Date(j.time_last_update_unix*1000).toLocaleDateString('es-AR')}}])try{const r=await f();if(r.v>0){usd=r;break}}catch{}pesifica()})();
+let usd=caja.lee('usd');
+const pesifica=()=>{if(!usd)return;$$('[data-c=precio]').forEach(b=>{const m=b.textContent.match(/USD\s*([\d.,]+)/)||(b.dataset.usd&&[0,b.dataset.usd]);if(!m)return;const n=+String(m[1]).replace(/[.,]/g,'');b.dataset.usd=n;b.textContent=plata(n*usd.v);b.title=`USD ${n}, al dólar ${usd.n} del ${usd.t}`})};
+(async()=>{for(const f of [async()=>{const j=await trae('https://dolarapi.com/v1/dolares/tarjeta');return{n:'tarjeta',v:j.venta,t:new Date(j.fechaActualizacion).toLocaleDateString('es-AR')}},async()=>{const j=await trae('https://open.er-api.com/v6/latest/USD');return{n:'oficial',v:j.rates.ARS,t:new Date(j.time_last_update_unix*1000).toLocaleDateString('es-AR')}}])try{const r=await f();if(r.v>0){usd=r;caja.pone('usd',r);break}}catch{}pesifica()})();
 
 /* los dos caminos: cambian paradas, noches y tarifas */
 $$('[data-ir]').forEach(b=>b.onclick=()=>{const p=b.dataset.ir;$$('[data-ir]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ir===p));$$('[data-plan]').forEach(x=>x.hidden=x.dataset.plan!==p)});
 const tipo=t=>{$$('[data-op]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.op===t));$$('.car').forEach(c=>c.hidden=c.dataset.t!==t)};
 $$('[data-op]').forEach(b=>b.onclick=()=>tipo(b.dataset.op));
 // menú: marca la sección que se está viendo
-const na=$$('nav a'),DE={el19:'vuelo',definir:'opinar',plazos:'opinar'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
+const na=$$('nav a'),DE={el19:'vuelo',mapa:'lugares',clima:'lugares',definir:'opinar'},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)na.forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+(DE[e.target.id]||e.target.id)))}),{rootMargin:'-45% 0px -54%'});
 $$('#inicio,main>section[id]').forEach(s=>io.observe(s));
 const hoy=chile().slice(0,10);$$('.lin li').find(l=>l.dataset.f>=hoy)?.classList.add('pr');
 
@@ -127,5 +127,5 @@ new IntersectionObserver((es,ob)=>{if(!es.some(e=>e.isIntersecting))return;ob.di
 const cam=$$('#resp textarea'),texto=()=>'Equipo Roque, mis respuestas\n'+cam.map(t=>'\n'+t.parentNode.firstChild.textContent+'\n'+(t.value.trim()||'Todavía no sé')).join('\n');
 const arma=()=>{$('#wa').href='https://wa.me/?text='+encodeURIComponent(texto())};
 cam.forEach(t=>t.oninput=arma);arma();
-$('#cop').onclick=()=>{const d=()=>{$('#nota').textContent='Copiado. Lo pegás donde quieras.'};navigator.clipboard?.writeText?navigator.clipboard.writeText(texto()).then(d,()=>{$('#nota').textContent='No se pudo copiar. Probá con WhatsApp.'}):$('#nota').textContent='No se pudo copiar. Probá con WhatsApp.'};
+$('#cop').onclick=()=>{const d=()=>{$('#nota').textContent='Copiado. Lo pegás donde quieras.'};navigator.clipboard?.writeText?navigator.clipboard.writeText(texto()).then(d,()=>{$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'}):$('#nota').textContent='No se pudo copiar. Queda el botón de WhatsApp.'};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),d=a&&$(a.getAttribute('href'));if(!d)return;e.preventDefault();d.scrollIntoView({behavior:suave,block:'start'});d.tabIndex=-1;d.focus({preventScroll:true})});

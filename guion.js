@@ -40,7 +40,7 @@ const pintaClima=()=>{
  const oc=clima.vina.ocaso?` Hoy atardece en Viña a las ${clima.vina.ocaso}.`:'';
  estado($('#cl-e'),vivoC,vivoC?`En vivo.${oc}`:`Guardado del ${sello(clima.t)}.`);
  const v=$('#viaje');v.replaceChildren();let hay=0;
- VIAJE.forEach((d,i)=>{const s=i===0,x=(s?clima.santiago:clima.vina).dias[d];hay+=!!x;const sale=suma(d,-15),l=casilla(d,x,s?'Santiago':'Viña',sale>hoy?`Pronóstico desde el ${+sale.slice(8)}/${+sale.slice(5,7)}`:'Sin dato por ahora');v.append(l)});
+ VIAJE.forEach((d,i)=>{const s=i===0,x=(s?clima.santiago:clima.vina).dias[d];hay+=!!x;const sale=suma(d,-15),l=casilla(d,x,s?'Santiago':'Viña',sale>hoy?`Pronóstico desde el ${+sale.slice(8)}/${+sale.slice(5,7)}`:'Sin dato por ahora');if(i===1&&TORTA){const c=el('i','cum');c.title='Cumple de Gus';c.innerHTML=TORTA;l.append(c)}v.append(l)});
  v.hidden=!hay;$('#viaje-n').textContent=(hay?(suma(VIAJE[0],-7)>hoy?'A más de una semana conviene tomarlo como orientación. ':''):'El pronóstico del 19 aparecería solo desde el 4/1 y el del 24, desde el 9/1.');
  const s=$('#semana');s.replaceChildren();Object.keys(clima.vina.dias).filter(d=>d>=hoy).slice(0,7).forEach(d=>s.append(casilla(d,clima.vina.dias[d])));
  if(!s.children.length)s.append(el('li','','Sin pronóstico por ahora'))};

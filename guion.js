@@ -116,7 +116,7 @@ const mapa=()=>{escudar();
    o.e.classList.toggle('oc',!ve);o.e.tabIndex=ve?0:-1;if(ve){caj.push(c);ven.push([o,q,act,c])}}
   for(const [o,q,act,c] of ven){const r=o.p.c==='pla'?13:19,w=o.w||(o.w=$('.pl',o.e).offsetWidth),der=[q.x+r,q.y-12,q.x+r+w+6,q.y+12],izq=[q.x-r-w-6,q.y-12,q.x-r,q.y+12],d=der[2]<an&&!ch(der,c),i=izq[0]>0&&!ch(izq,c),iz=!d&&(i||der[2]>=an),le=act||d||i;
    o.e.classList.toggle('iz',iz);o.e.classList.toggle('sl',!le);if(le)caj.push(iz?izq:der)}};
- const abre=o=>{pus.forEach(x=>x.e.classList.toggle('act',x===o));marca(o.p.id);fic.replaceChildren($('#f-'+o.p.id).content.cloneNode(true));$$('[data-op-ir]',fic).forEach(a=>a.onclick=()=>tipo(a.dataset.opIr));acomoda()};
+ const abre=o=>{pus.forEach(x=>x.e.classList.toggle('act',x===o));marca(o.p.id);fic.replaceChildren($('#f-'+o.p.id).content.cloneNode(true));$$('[data-op-ir]',fic).forEach(a=>a.onclick=()=>tipo(a.dataset.opIr));acomoda();document.dispatchEvent(new Event('ficha'))};
  m.on('moveend zoomend resize',acomoda);document.fonts?.ready.then(()=>{pus.forEach(o=>o.w=0);acomoda()});abre(pus[0]);
  $$('.ops button').forEach(b=>b.onclick=()=>{const o=pus.find(x=>x.p.id===b.dataset.pu);m.setView(o.p.p,o.p.id==='stgo'?12:13);abre(o)});
 };
@@ -254,3 +254,11 @@ pintaRuta();
   if(window.MAPA){on?window.MAPA.scrollWheelZoom.enable():window.MAPA.scrollWheelZoom.disable()}ajusta();if(!on)ma.scrollIntoView({block:'center'})};
  b.onclick=()=>pon(!ma.classList.contains('full'));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ma.classList.contains('full'))pon(false)});
  addEventListener('resize',()=>{if(ma.classList.contains('full'))ajusta()})})();
+
+/* al tocar un escudo: en pantalla completa la ficha sube como panel; en el celu, se baja hasta la ficha */
+(()=>{let primera=true;const fic=$('#fic');if(!fic)return;
+ const cerrar=()=>{fic.classList.remove('sheet');$('.fic-x',fic)?.remove()};
+ document.addEventListener('ficha',()=>{if(primera){primera=false;return}
+  if(document.documentElement.classList.contains('mapa-full')){fic.classList.add('sheet');fic.scrollTop=0;if(!$('.fic-x',fic)){const x=el('button','fic-x','×');x.type='button';x.setAttribute('aria-label','Cerrar la ficha');x.onclick=cerrar;fic.prepend(x)}}
+  else if(matchMedia('(max-width:759px)').matches)fic.scrollIntoView({behavior:suave,block:'start'})});
+ new MutationObserver(()=>{if(!document.documentElement.classList.contains('mapa-full'))cerrar()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})})();

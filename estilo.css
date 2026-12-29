@@ -284,3 +284,9 @@ html.mapa-full nav{display:none}
 .ley{display:flex;flex-direction:column;gap:6px}.ley li{display:flex;align-items:center;gap:6px}
 .ley li{align-items:flex-start}.ley li span{line-height:1.3;padding-top:4px}.ley-e{flex:none;width:24px!important;height:28px!important}
 .estado{display:table}
+/* ficha como panel en pantalla completa */
+html.mapa-full #fic.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6000;max-height:58vh;overflow:auto;background:var(--carta);border-radius:22px 22px 0 0;box-shadow:0 -10px 30px #0005;padding:26px 20px calc(22px + env(safe-area-inset-bottom));animation:sube .3s ease both}
+@media(min-width:760px){html.mapa-full #fic.sheet{left:auto;right:16px;bottom:16px;top:72px;width:360px;max-height:none;border-radius:20px}}
+@keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.fic-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:30px;line-height:1;color:inherit;opacity:.6;cursor:pointer}
+#fic{position:relative}

@@ -180,3 +180,12 @@ label.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}label.chk 
 .op2 button[aria-pressed=true] small{color:#ffd2b8}
 .por14{margin:0 0 22px;font-size:14px}
 @media(max-width:420px){.op2{grid-template-columns:1fr}}
+.op2{grid-template-columns:1fr!important}
+.opc{display:flex;flex-direction:column}
+.op2 button{position:relative;padding-right:48px}
+.op2 button::after{content:"";position:absolute;right:18px;top:50%;width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:translateY(-70%) rotate(45deg);transition:transform .25s;opacity:.7}
+.op2 button[aria-expanded=true]::after{transform:translateY(-30%) rotate(225deg)}
+.op2 button[aria-expanded=true]{border-bottom-left-radius:6px;border-bottom-right-radius:6px}
+.desp{padding:16px 2px 6px;animation:desp .35s ease both}
+@keyframes desp{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.desp{animation:none}}

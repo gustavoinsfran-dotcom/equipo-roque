@@ -156,3 +156,16 @@ $$('.def li').forEach(l=>{if(l.classList.contains('ya')&&!hechos.has(clave(l))&&
 const av=[...document.querySelectorAll('details.mas summary')].find(s=>/Qué falta averiguar/.test(s.textContent));
 if(av){av.parentNode.open=true;$$('li',av.parentNode).forEach(li=>{const k='av:'+li.textContent,c=el('input');c.type='checkbox';c.checked=hechos.has(k);const lb=el('label','chk');lb.append(c,el('span','',li.textContent));li.replaceChildren(lb);li.classList.toggle('ok',c.checked);
  c.onchange=()=>{c.checked?hechos.add(k):hechos.delete(k);li.classList.toggle('ok',c.checked);caja.pone('hechos',[...hechos])}})}
+
+/* opciones de llegada: cada tarjeta despliega su itinerario debajo */
+(()=>{const box=$('#el19 .op2');if(!box)return;const sec=$('#el19 .in');
+ const planes=$$(':scope>[data-plan]',sec);
+ $$('button[data-ir]',box).forEach(b=>{const p=planes.find(x=>x.dataset.plan===b.dataset.ir);if(!p)return;const w=el('div','opc');b.before(w);w.append(b,p);p.classList.add('desp');
+  b.setAttribute('aria-expanded','false');p.hidden=true;b.setAttribute('aria-pressed','false')});
+ const cerrar=()=>{$$('button[data-ir]',box).forEach(b=>{b.setAttribute('aria-pressed','false');b.setAttribute('aria-expanded','false')});planes.forEach(p=>p.hidden=true)};
+ $$('button[data-ir]',box).forEach(b=>{const orig=b.onclick;b.onclick=e=>{if(b.getAttribute('aria-expanded')==='true'){cerrar();return}
+  orig&&orig.call(b,e);$$('button[data-ir]',box).forEach(x=>x.setAttribute('aria-expanded',x===b));
+  setTimeout(()=>b.scrollIntoView({behavior:suave,block:'start'}),60)}});
+ // la tarifa de Dormir sigue mostrando la opción 1 hasta que se elija otra
+ $$('[data-plan]').filter(x=>!sec.contains(x)).forEach(x=>x.hidden=x.dataset.plan!=='costa');
+})();

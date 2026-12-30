@@ -17,9 +17,9 @@
     "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-24&adults=2"
    },
    "santiago": {
-    "precio": "No entraría",
-    "detalle": "Pide mínimo 3 noches y serían 2",
-    "visto": "Visto el 29/12",
+    "precio": "USD 209",
+    "detalle": "2 noches para dos, del 21 al 23",
+    "visto": "Con lugar, visto el 29/12",
     "link": "https://www.airbnb.com.ar/rooms/1561968445328259978?check_in=2027-01-21&check_out=2027-01-23&adults=2"
    }
   },
@@ -31,8 +31,8 @@
     "link": "https://www.airbnb.com.ar/rooms/42085291?check_in=2027-01-21&check_out=2027-01-24&adults=2"
    },
    "santiago": {
-    "precio": "USD 102",
-    "detalle": "2 noches para dos. Precio visto para el 22 al 24",
+    "precio": "USD 152",
+    "detalle": "2 noches para dos, del 21 al 23",
     "visto": "Con lugar, visto el 29/12",
     "link": "https://www.airbnb.com.ar/rooms/42085291?check_in=2027-01-21&check_out=2027-01-23&adults=2"
    }
@@ -45,8 +45,8 @@
     "link": "https://www.airbnb.com.ar/rooms/1843751703462535921?check_in=2027-01-21&check_out=2027-01-24&adults=2"
    },
    "santiago": {
-    "precio": "USD 100",
-    "detalle": "2 noches para dos. Precio visto para el 22 al 24",
+    "precio": "USD 94",
+    "detalle": "2 noches para dos, del 21 al 23",
     "visto": "Con lugar, visto el 29/12",
     "link": "https://www.airbnb.com.ar/rooms/1843751703462535921?check_in=2027-01-21&check_out=2027-01-23&adults=2"
    }
@@ -66,7 +66,5 @@
    }
   }
  },
- "estados": {
-  "depto": "descartado"
- }
+ "estados": {}
 }

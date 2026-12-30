@@ -290,3 +290,19 @@ html.mapa-full #fic.sheet{position:fixed;left:0;right:0;bottom:0;z-index:6000;ma
 @keyframes sube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .fic-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:30px;line-height:1;color:inherit;opacity:.6;cursor:pointer}
 #fic{position:relative}
+/* más Airbnb */
+.mas-air{margin:34px 0 10px}.sub2{opacity:.8;margin:-4px 0 14px}
+.ma-z{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+.ma-z button{flex:none;border:1.5px solid var(--line);background:var(--carta);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ma-z button[aria-pressed=true]{background:#17545f;border-color:#17545f;color:#fff}
+.ma-o{margin-bottom:12px;font-size:14px}.ma-o select{margin-left:6px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);font:inherit;background:var(--carta);color:inherit}
+.ma-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ma-c{display:block;background:var(--carta);border-radius:18px;overflow:hidden;color:inherit;text-decoration:none;border:1.5px solid var(--line);transition:transform .15s,box-shadow .15s}
+.ma-c:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0002}
+.ma-f{position:relative;aspect-ratio:4/3;background:var(--line)}.ma-f img{width:100%;height:100%;object-fit:cover;display:block}
+.ma-zn,.ma-fav{position:absolute;top:10px;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:800}
+.ma-zn{left:10px;background:#fff;color:#10272d}.ma-fav{right:10px;background:#f26b2f;color:#fff}
+.ma-t{padding:10px 12px 14px}.ma-t small{font-size:12px;opacity:.7}.ma-t b{display:block;font-size:15px;line-height:1.25;margin:2px 0 6px}
+.ma-r{font-size:13px;opacity:.85;margin:0}.ma-p{font-weight:800;font-size:16px;margin:4px 0 0}
+.ma-mas{width:100%;justify-content:center;margin-top:14px}
+@media(max-width:480px){.ma-g{grid-template-columns:1fr 1fr;gap:10px}.ma-t b{font-size:14px}.ma-p{font-size:15px}}

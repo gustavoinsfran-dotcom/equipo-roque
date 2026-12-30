@@ -262,3 +262,18 @@ pintaRuta();
   if(document.documentElement.classList.contains('mapa-full')){fic.classList.add('sheet');fic.scrollTop=0;if(!$('.fic-x',fic)){const x=el('button','fic-x','×');x.type='button';x.setAttribute('aria-label','Cerrar la ficha');x.onclick=cerrar;fic.prepend(x)}}
   else if(matchMedia('(max-width:759px)').matches)fic.scrollIntoView({behavior:suave,block:'start'})});
  new MutationObserver(()=>{if(!document.documentElement.classList.contains('mapa-full'))cerrar()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})})();
+
+/* más Airbnb libres para nuestras fechas */
+(()=>{const g=$('#ma-g');if(!g)return;let D=null,z='todo',ord='r',cuantos=8;
+ const pt=x=>((x.r||4.6)*x.n+4.8*15)/(x.n+15);const ZN={vina:'Viña y Reñaca',concon:'Concón',valpo:'Valparaíso',stgo:'Santiago'};
+ const pinta=()=>{if(!D)return;let L=D.lista.filter(x=>z==='todo'||x.z===z);
+  L.sort(ord==='p'?(a,b)=>a.usd-b.usd:ord==='n'?(a,b)=>b.n-a.n:(a,b)=>pt(b)-pt(a));
+  const ver=L.slice(0,cuantos);g.replaceChildren(...ver.map(x=>{const f=x.z==='stgo'?D.fechas.stgo:D.fechas.costa,u=`https://www.airbnb.com.ar/rooms/${x.id}?check_in=${f[0]}&check_out=${f[1]}&adults=2`;
+   const a=el('a','ma-c');a.href=u;a.target='_blank';a.rel='noopener';
+   a.innerHTML=`<div class="ma-f"><img loading="lazy" alt=""><span class="ma-zn"></span>${x.fav?'<span class="ma-fav">Favorito</span>':''}</div><div class="ma-t"><small></small><b></b><p class="ma-r"></p><p class="ma-p"></p></div>`;
+   $('img',a).src=x.img+'?im_w=480';$('img',a).alt=x.t;$('.ma-zn',a).textContent=ZN[x.z];$('small',a).textContent=x.tipo;$('b',a).textContent=x.t;
+   $('.ma-r',a).textContent=x.r?`★ ${x.r.toFixed(x.r*100%10?2:1).replace('.',',')} · ${x.n} reseñas`:'Nuevo, sin reseñas';$('.ma-p',a).textContent=`USD ${x.usd} · ${x.z==='stgo'?'1 noche':'2 noches'}`;return a}));
+  $('#ma-mas').hidden=L.length<=cuantos;$('#ma-mas').textContent=`Ver más (${L.length-cuantos})`};
+ $$('.ma-z button').forEach(b=>b.onclick=()=>{z=b.dataset.z;cuantos=8;$$('.ma-z button').forEach(x=>x.setAttribute('aria-pressed',x===b));pinta()});
+ $('#ma-ord').onchange=e=>{ord=e.target.value;pinta()};$('#ma-mas').onclick=()=>{cuantos+=12;pinta()};
+ fetch('airbnbs.json?v='+Date.now()).then(r=>r.json()).then(j=>{D=j;pinta()}).catch(()=>{$('#mas-air').hidden=true})})();
